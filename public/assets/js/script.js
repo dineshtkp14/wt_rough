@@ -593,10 +593,10 @@ function inputHTML(counter) {
 
             <select class="form-select sales-input" id="unitInput" data-id="${counter}" data-name="unit">
                         <option value="choose" selected disabled>select</option>         
-                        <option value="pcs">pcs</option>
-                        <option value="kg" >kg</option>
-                        <option value="feet">feet</option>
-                        <option value="mtr">mtr</option>
+                        <option value="PCS">PCS</option>
+                        <option value="KG">KG</option>
+                        <option value="FEET">FEET</option>
+                        <option value="MTR">MTR</option>
 
                        
 
@@ -722,7 +722,8 @@ function appendInputRow(rowData = null, forcedId = null) {
         rowEl.find("#unstockedInput").attr("title", row.unstocked);
         rowEl.find("#priceInput").attr("title", row.price);
         rowEl.find("#subTotalInput").attr("title", row.subtotal);
-        rowEl.find("#unitInput").val(row.unit || "choose");
+        const savedUnit = String(row.unit || "choose").trim();
+        rowEl.find("#unitInput").val(["choose", "select"].includes(savedUnit.toLowerCase()) ? savedUnit.toLowerCase() : savedUnit.toUpperCase());
 
         if (row.product) {
             rowEl.find("#selectProductLink").data("query", rowData.item_name || "");
@@ -1008,7 +1009,7 @@ $(document)
             const currentValue = ($(this).val() || "").trim();
 
             if (!$(this).prop("disabled") && (currentValue === "" || currentValue === "choose")) {
-                $(this).val("pcs").trigger("change");
+                $(this).val("PCS").trigger("change");
             }
         });
     });

@@ -13,6 +13,7 @@ use App\Support\NepaliDate;
 use App\Models\CompanyBillItem;
 use App\Models\VatStock;
 use App\Models\VatFirm;
+use App\Support\UnitNormalizer;
 
 class VatSystemBillController extends Controller
 {
@@ -258,6 +259,7 @@ class VatSystemBillController extends Controller
     {
         $firm = $this->firmOrRedirect('sales');
         $request->merge(['firm_id' => $firm->id]);
+        $this->normalizeUnits($request);
         $this->normalizeBillDate($request);
         $data = $request->validate([
             'customer_id' => ['nullable', 'required_without:extra_customer_id', 'exists:vat_customers,id'],
@@ -302,6 +304,7 @@ class VatSystemBillController extends Controller
     {
         abort_unless((int) $bill->firm_id === (int) session('vat_firm_id'), 404);
         $request->merge(['firm_id' => $this->firmOrRedirect('sales')->id]);
+        $this->normalizeUnits($request);
         $this->normalizeBillDate($request);
         $data = $this->validatedBill($request, [Rule::unique('vat_system_bills', 'bill_no')->where(fn($query) => $query->where('firm_id', session('vat_firm_id')))->ignore($bill->id)]);
 
@@ -338,6 +341,17 @@ class VatSystemBillController extends Controller
             'items.*.quantity' => ['required', 'numeric', 'gt:0'], 'items.*.rate' => ['required', 'numeric', 'min:0'],
             'items.*.is_taxable' => ['nullable', 'boolean'],
         ]);
+    }
+
+    private function normalizeUnits(Request $request): void
+    {
+        $items = $request->input('items', []);
+        foreach ($items as $index => $item) {
+            if (is_array($item) && array_key_exists('unit', $item)) {
+                $items[$index]['unit'] = UnitNormalizer::normalize($item['unit']);
+            }
+        }
+        $request->merge(['items' => $items]);
     }
 
     private function normalizeBillDate(Request $request): void

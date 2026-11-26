@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class salesitem extends Model
 {
     use HasFactory;
+    use Concerns\HasUppercaseUnit;
 
     public function product()
     {

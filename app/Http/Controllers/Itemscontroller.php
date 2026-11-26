@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB; //
 
 
 use Illuminate\Support\Facades\Auth;
+use App\Support\UnitNormalizer;
 
 class Itemscontroller extends Controller
 {
@@ -50,6 +51,13 @@ class Itemscontroller extends Controller
  public function store(Request $req)
  {
      if (Auth::check()) {
+         $items = $req->input('items', []);
+         foreach ($items as $index => $row) {
+             if (is_array($row) && array_key_exists('unit', $row)) {
+                 $items[$index]['unit'] = UnitNormalizer::normalize($row['unit']);
+             }
+         }
+         $req->merge(['items' => $items]);
          $validator = Validator::make($req->all(), [
              'date' => 'required',
              'companyid' => 'required',
@@ -175,6 +183,7 @@ public function edit($id)
 public function update($id, Request $req)
 {
     if (Auth::check()) {
+        $req->merge(['unit' => UnitNormalizer::normalize($req->input('unit'))]);
         $validator = Validator::make($req->all(), [
             'date' => 'required',
             'companyid' => 'required',

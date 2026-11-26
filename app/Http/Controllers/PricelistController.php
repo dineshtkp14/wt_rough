@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Validator;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Support\UnitNormalizer;
 
 class PricelistController extends Controller
 {
@@ -47,7 +48,7 @@ class PricelistController extends Controller
     $items = $req->input('items', []);
     foreach ($items as $index => $item) {
         if (is_array($item) && array_key_exists('unit', $item)) {
-            $items[$index]['unit'] = strtolower(trim((string) $item['unit']));
+            $items[$index]['unit'] = UnitNormalizer::normalize($item['unit']);
         }
     }
     $req->merge(['items' => $items]);
@@ -55,7 +56,7 @@ class PricelistController extends Controller
 
         'items' => 'required|array|min:1|max:12',
         'items.*.itemname' => 'required|string|max:255',
-        'items.*.unit' => 'required|string|in:pcs,kg,feet,mtr',
+        'items.*.unit' => 'required|string|in:PCS,KG,FEET,MTR',
         'items.*.costprice' => 'required|numeric',
         'items.*.saleprice' => 'required|numeric',
         'items.*.wholesaleprice' => 'nullable|numeric',
@@ -104,10 +105,11 @@ class PricelistController extends Controller
     public function update($id, Request $req)
     {
         if(Auth::check()){
+        $req->merge(['unit' => UnitNormalizer::normalize($req->input('unit'))]);
         $validator=Validator::make($req->all(),[
 
             'itemname'=>'required',
-        'unit'=>'required|string|in:pcs,kg,feet,mtr',
+        'unit'=>'required|string|in:PCS,KG,FEET,MTR',
         'costprice'=>'required|numeric', 
         'saleprice'=>'required|numeric', 
         'wholesaleprice'=>'nullable|numeric', 

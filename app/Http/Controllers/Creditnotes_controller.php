@@ -27,6 +27,7 @@ use App\Models\item;
 use App\Services\CustomerSmsNotifier;
 
 use Illuminate\Support\Carbon;
+use App\Support\UnitNormalizer;
 
 
 
@@ -80,6 +81,9 @@ class Creditnotes_controller extends Controller
 
         $sales_arr = json_decode($req->sales_arr); //rowdetails
         $final_arr = json_decode($req->final_arr); //finaltotalinvoice
+        foreach ($sales_arr as $row) {
+            $row->unit = UnitNormalizer::normalize($row->unit ?? '');
+        }
         // invoice insert
         $invoice_data = new CreditnotesInvoice();
         $invoice_data->customerid = $final_arr[0]->customer;

@@ -8,4 +8,5 @@ use Illuminate\Database\Eloquent\Model;
 class pricelist extends Model
 {
     use HasFactory;
+    use Concerns\HasUppercaseUnit;
 }

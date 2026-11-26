@@ -14,6 +14,7 @@ use App\Services\WhatsAppInvoiceService;
 use App\Helpers\InvoiceSmsHelper;
 use App\Support\NepaliDate;
 use App\Support\FiscalNumber;
+use App\Support\UnitNormalizer;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -133,7 +134,7 @@ class ItemsalesController extends Controller
             $unstocked = trim((string) ($row->unstocked ?? ''));
             $quantity = trim((string) ($row->quantity ?? ''));
             $price = trim((string) ($row->price ?? ''));
-            $unit = strtolower(trim((string) ($row->unit ?? '')));
+            $unit = UnitNormalizer::normalize($row->unit ?? '');
 
             // The UI always keeps one empty placeholder row. Ignore only rows that
             // are completely empty; reject partially filled rows with their row no.

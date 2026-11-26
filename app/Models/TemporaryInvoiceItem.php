@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class TemporaryInvoiceItem extends Model
 {
     use HasFactory;
+    use Concerns\HasUppercaseUnit;
 
     protected $fillable = [
         'temporary_invoice_id',

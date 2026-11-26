@@ -11,6 +11,7 @@ use App\Models\item;
 use App\Models\salesitem;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Support\UnitNormalizer;
 
 class Invoicecontroller extends Controller
 {
@@ -193,6 +194,10 @@ public function update($id, Request $req)
         if ($validator->passes()) {
             $salesArr = json_decode($req->sales_arr);
             $finalArr = json_decode($req->final_arr);
+
+            foreach ($salesArr as $row) {
+                $row->unit = UnitNormalizer::normalize($row->unit ?? '');
+            }
 
             if (!is_array($salesArr) || empty($salesArr) || !is_array($finalArr) || empty($finalArr)) {
                 return redirect()->route('invoice.edit', $id)->with('error', 'Please verify invoice details before saving.');

@@ -5,6 +5,7 @@ use App\Models\VatStock;
 use App\Models\VatStockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Support\UnitNormalizer;
 use Barryvdh\DomPDF\Facade\Pdf;
 class VatStockController extends Controller
 {
@@ -21,6 +22,7 @@ class VatStockController extends Controller
         return view('vat-system.stock.opening-index',compact('firm','openingMovements'));
     }
     public function openingStore(Request $request){
+        $entries=$request->input('entries',[]); foreach($entries as $index=>$entry){if(is_array($entry)&&array_key_exists('unit',$entry))$entries[$index]['unit']=UnitNormalizer::normalize($entry['unit']);} $request->merge(['entries'=>$entries]);
         $firm=VatFirm::find(session('vat_firm_id'));
         if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);
         $data=$request->validate([
@@ -64,6 +66,7 @@ class VatStockController extends Controller
         return view('vat-system.stock.opening-edit',compact('firm','movement'));
     }
     public function openingUpdate(Request $request,VatStockMovement $movement){
+        $request->merge(['unit'=>UnitNormalizer::normalize($request->input('unit'))]);
         $firm=VatFirm::find(session('vat_firm_id'));
         abort_unless($firm && $movement->movement_type==='opening_stock' && $movement->stock && (int)$movement->stock->firm_id===(int)$firm->id,404);
         $data=$request->validate([
@@ -107,6 +110,7 @@ class VatStockController extends Controller
         return view('vat-system.stock.edit', compact('stock'));
     }
     public function update(Request $request, VatStock $stock){
+        $request->merge(['unit'=>UnitNormalizer::normalize($request->input('unit'))]);
         abort_unless((int)$stock->firm_id === (int)session('vat_firm_id'), 404);
         $data=$request->validate([
             'item_name'=>'required|string|max:200',
