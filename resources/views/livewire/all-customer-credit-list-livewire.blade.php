@@ -141,18 +141,6 @@
                                     Reminder: {{ $lastReminder->isToday() ? 'today' : $lastReminder->format('Y-m-d') }}
                                 </span>
                             @endif
-                            @if($safetyColumnAvailable ?? false)
-                                <div class="customer-safety-control">
-                                    <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
-                                        <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
-                                        {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
-                                    </span>
-                                    <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
-                                        <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
-                                        Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}
-                                    </button>
-                                </div>
-                            @endif
                         </td>
                         <td>
                             <strong>{{ $customer->latest_date ?? '-' }}</strong>
@@ -170,6 +158,18 @@
                         </td>
                         <td class="amount {{ $dueAmount < 0 ? 'advance-amount' : '' }}">
                             Rs {{ number_format($dueAmount, 2) }}
+                            @if($safetyColumnAvailable ?? false)
+                                <div class="customer-safety-control due-safety-control">
+                                    <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
+                                        <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
+                                        {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
+                                    </span>
+                                    <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
+                                        <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
+                                        Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}
+                                    </button>
+                                </div>
+                            @endif
                         </td>
                         <td class="customer-note-cell">
                             <textarea
@@ -254,6 +254,18 @@
                     </div>
                     <div class="mobile-card-amount {{ $dueAmount < 0 ? 'advance-amount' : '' }}">
                         Rs {{ number_format($dueAmount, 2) }}
+                        @if($safetyColumnAvailable ?? false)
+                            <div class="customer-safety-control mobile-safety-control">
+                                <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
+                                    <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
+                                    {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
+                                </span>
+                                <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
+                                    <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
+                                    Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}
+                                </button>
+                            </div>
+                        @endif
                     </div>
                 </div>
 
@@ -267,18 +279,6 @@
                         <strong>{{ $customer->phoneno ?? '-' }}</strong>
                         @if(!empty($customer->alternate_phoneno) && $customer->alternate_phoneno !== $customer->phoneno)
                             <small>{{ $customer->alternate_phoneno }}</small>
-                        @endif
-                        @if($safetyColumnAvailable ?? false)
-                            <div class="customer-safety-control mobile-safety-control">
-                                <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
-                                    <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
-                                    {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
-                                </span>
-                                <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
-                                    <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
-                                    Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}
-                                </button>
-                            </div>
                         @endif
                     </div>
                     <div>
@@ -945,6 +945,8 @@
             gap: 7px;
             margin-top: 8px;
         }
+
+        .due-safety-control { justify-content: flex-end; }
 
         .customer-safety-badge {
             display: inline-flex;
