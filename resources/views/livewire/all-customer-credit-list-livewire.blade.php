@@ -977,11 +977,14 @@
         }
 
         .customer-safety-badge.safe {
-            background: #dcfce7;
-            border-color: #86efac;
-            color: #166534;
-            padding: 7px 13px;
+            background: linear-gradient(135deg, #ecfdf5 0%, #bbf7d0 48%, #86efac 100%);
+            border: 1px solid #22c55e;
+            color: #14532d;
+            padding: 8px 15px;
             font-size: 13px;
+            letter-spacing: .06em;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, .22), inset 0 1px 0 rgba(255,255,255,.85);
+            text-shadow: 0 1px 0 rgba(255,255,255,.65);
         }
         .customer-safety-badge.unsafe { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
         .customer-safety-badge i { font-size: 12px; }
@@ -989,14 +992,15 @@
         .customer-safety-ticks {
             display: inline-flex;
             gap: 0;
-            color: #15803d;
-            font-size: 15px;
+            color: #166534;
+            font-size: 17px;
             letter-spacing: -4px;
             margin-right: 5px;
             transform: scaleX(.9);
+            filter: drop-shadow(0 1px 1px rgba(20, 83, 45, .2));
         }
 
-        .customer-safety-ticks i { font-size: 15px; }
+        .customer-safety-ticks i { font-size: 17px; }
 
         .customer-safety-button {
             border: 0;
