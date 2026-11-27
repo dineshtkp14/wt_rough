@@ -144,9 +144,11 @@
                             @if($safetyColumnAvailable ?? false)
                                 <div class="customer-safety-control">
                                     <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
+                                        <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
                                         {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
                                     </span>
                                     <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
+                                        <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
                                         Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}
                                     </button>
                                 </div>
@@ -269,9 +271,11 @@
                         @if($safetyColumnAvailable ?? false)
                             <div class="customer-safety-control mobile-safety-control">
                                 <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
+                                    <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
                                     {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
                                 </span>
                                 <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
+                                    <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
                                     Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}
                                 </button>
                             </div>
@@ -938,35 +942,52 @@
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 7px;
+            gap: 7px;
+            margin-top: 8px;
         }
 
         .customer-safety-badge {
             display: inline-flex;
             align-items: center;
-            padding: 3px 7px;
+            gap: 4px;
+            padding: 4px 9px;
             border-radius: 999px;
-            font-size: 11px;
-            font-weight: 900;
+            border: 1px solid transparent;
+            font-size: 10px;
+            font-weight: 950;
+            letter-spacing: .04em;
             text-transform: uppercase;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
         }
 
-        .customer-safety-badge.safe { background: #dcfce7; color: #166534; }
-        .customer-safety-badge.unsafe { background: #fee2e2; color: #991b1b; }
+        .customer-safety-badge.safe { background: #dcfce7; border-color: #86efac; color: #166534; }
+        .customer-safety-badge.unsafe { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+        .customer-safety-badge i { font-size: 12px; }
 
         .customer-safety-button {
             border: 0;
-            border-radius: 5px;
-            padding: 4px 7px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 7px;
+            padding: 5px 9px;
             color: #fff;
-            font-size: 11px;
-            font-weight: 800;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: .01em;
             cursor: pointer;
+            box-shadow: 0 3px 7px rgba(15, 23, 42, .14);
+            transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
         }
 
-        .customer-safety-button.make-safe { background: #0f766e; }
-        .customer-safety-button.make-unsafe { background: #b45309; }
+        .customer-safety-button:hover {
+            filter: brightness(.95);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 10px rgba(15, 23, 42, .18);
+        }
+
+        .customer-safety-button.make-safe { background: linear-gradient(135deg, #0f766e, #059669); }
+        .customer-safety-button.make-unsafe { background: linear-gradient(135deg, #b45309, #c2410c); }
         .mobile-safety-control { margin-top: 5px; }
 
         .customer-note-cell {
