@@ -161,7 +161,11 @@
                             @if($safetyColumnAvailable ?? false)
                                 <div class="customer-safety-control due-safety-control">
                                     <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
-                                        <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
+                                        @if(!empty($customer->is_safe_customer))
+                                            <span class="customer-safety-ticks" aria-label="Verified safe"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i></span>
+                                        @else
+                                            <i class="fa-solid fa-circle-xmark"></i>
+                                        @endif
                                         {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
                                     </span>
                                     <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
@@ -257,7 +261,11 @@
                         @if($safetyColumnAvailable ?? false)
                             <div class="customer-safety-control mobile-safety-control">
                                 <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
-                                    <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
+                                    @if(!empty($customer->is_safe_customer))
+                                        <span class="customer-safety-ticks" aria-label="Verified safe"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i></span>
+                                    @else
+                                        <i class="fa-solid fa-circle-xmark"></i>
+                                    @endif
                                     {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
                                 </span>
                                 <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
@@ -977,6 +985,18 @@
         }
         .customer-safety-badge.unsafe { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
         .customer-safety-badge i { font-size: 12px; }
+
+        .customer-safety-ticks {
+            display: inline-flex;
+            gap: 0;
+            color: #15803d;
+            font-size: 15px;
+            letter-spacing: -4px;
+            margin-right: 5px;
+            transform: scaleX(.9);
+        }
+
+        .customer-safety-ticks i { font-size: 15px; }
 
         .customer-safety-button {
             border: 0;
