@@ -279,17 +279,18 @@ document.addEventListener('DOMContentLoaded', function () {
     function positionMenu() {
         if (!activeInput || !menu.classList.contains('show')) return;
         const rect = activeInput.getBoundingClientRect();
-        const height = Math.min(menu.scrollHeight || 240, 330);
-        const top = rect.bottom + height + 8 > window.innerHeight && rect.top > height + 8
-            ? rect.top - height - 5 : rect.bottom + 5;
         menu.style.left = rect.left + 'px';
-        menu.style.top = top + 'px';
+        menu.style.top = (rect.bottom + 5) + 'px';
         menu.style.width = Math.max(rect.width, 320) + 'px';
     }
 
     function render(input) {
         activeInput = input;
         const query = input.value.trim().toLowerCase();
+        if (!query) {
+            menu.classList.remove('show');
+            return;
+        }
         const matches = stockItems.filter(item => (item.item_name || '').toLowerCase().includes(query)).slice(0, 8);
         menu.innerHTML = matches.length ? matches.map((item, index) =>
             '<button type="button" class="stock-item-option" data-index="' + index + '">' +
@@ -308,6 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const set = (selector, value) => { const field = row.querySelector(selector); if (field && value !== null && value !== undefined) field.value = value; };
                 set('input[name$="[unit]"]', item.unit || 'PCS');
                 set('input[name$="[hs_code]"]', item.hs_code || '');
+                set('input[name$="[quantity]"]', '');
                 set('input[name$="[rate]"]', item.purchase_rate ?? '');
                 menu.classList.remove('show');
                 input.dispatchEvent(new Event('input', {bubbles: true}));
