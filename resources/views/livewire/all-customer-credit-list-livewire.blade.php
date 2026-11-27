@@ -168,10 +168,6 @@
                                         @endif
                                         {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
                                     </span>
-                                    <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
-                                        <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
-                                        Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}
-                                    </button>
                                 </div>
                             @endif
                         </td>
@@ -216,6 +212,12 @@
                                     <button type="button" wire:click="markReminderSent({{ $customer->id }}, @js($whatsappUrl))" class="action-btn whatsapp" title="Send WhatsApp reminder">
                                         <i class="fa-brands fa-whatsapp"></i>
                                         <span>WA</span>
+                                    </button>
+                                @endif
+                                @if($safetyColumnAvailable ?? false)
+                                    <button type="button" class="action-btn customer-safety-action {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')" title="Change customer safety status">
+                                        <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
+                                        <span>Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}</span>
                                     </button>
                                 @endif
                             </div>
@@ -268,10 +270,6 @@
                                     @endif
                                     {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
                                 </span>
-                                <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
-                                    <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
-                                    Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}
-                                </button>
                             </div>
                         @endif
                     </div>
@@ -350,6 +348,12 @@
                         <button type="button" wire:click="markReminderSent({{ $customer->id }}, @js($whatsappUrl))" class="action-btn whatsapp">
                             <i class="fa-brands fa-whatsapp"></i>
                             <span>WA</span>
+                        </button>
+                    @endif
+                    @if($safetyColumnAvailable ?? false)
+                        <button type="button" class="action-btn customer-safety-action {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
+                            <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
+                            <span>Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}</span>
                         </button>
                     @endif
                 </div>
@@ -991,16 +995,25 @@
 
         .customer-safety-ticks {
             display: inline-flex;
-            gap: 0;
+            align-items: center;
+            gap: 2px;
             color: #166534;
-            font-size: 17px;
-            letter-spacing: -4px;
+            font-size: 19px;
             margin-right: 5px;
-            transform: scaleX(.9);
             filter: drop-shadow(0 1px 1px rgba(20, 83, 45, .2));
         }
 
-        .customer-safety-ticks i { font-size: 17px; }
+        .customer-safety-ticks i {
+            display: inline-grid;
+            width: 19px;
+            height: 19px;
+            place-items: center;
+            border: 2px solid #16a34a;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .9);
+            font-size: 12px;
+            font-weight: 950;
+        }
 
         .customer-safety-button {
             border: 0;
@@ -1037,6 +1050,10 @@
             padding: 5px 9px;
             font-size: 10px;
         }
+
+        .customer-safety-action.make-safe { background: linear-gradient(135deg, #0f766e, #059669); }
+        .customer-safety-action.make-unsafe { background: linear-gradient(135deg, #b45309, #c2410c); }
+        .customer-safety-action { font-size: 11px; min-width: 0; }
         .mobile-safety-control { margin-top: 5px; }
 
         .customer-note-cell {
