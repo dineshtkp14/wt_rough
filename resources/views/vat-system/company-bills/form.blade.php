@@ -237,6 +237,8 @@ document.addEventListener('DOMContentLoaded', function () {
 .company-bill-form .card-body{padding:24px!important}
 .company-bill-form label{font-size:13px!important;font-weight:800!important;color:#173b72!important}
 .company-bill-form .form-control{min-height:42px;border:1px solid #c5d5e9;border-radius:9px;color:#173b72;background:#fbfdff;box-shadow:none;transition:.18s}
+.company-bill-form input.qty{-moz-appearance:textfield}
+.company-bill-form input.qty::-webkit-outer-spin-button,.company-bill-form input.qty::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
 .company-bill-form .form-control:focus{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.12);background:#fff}
 .company-bill-form .purchase-items-table{border:1px solid #d6e1ef!important}
 .company-bill-form .purchase-items-table thead th{background:#2945cb!important;padding:13px 12px!important;font-size:12px!important;letter-spacing:.2px}
@@ -253,6 +255,20 @@ document.addEventListener('DOMContentLoaded', function () {
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',function(){const input=document.querySelector('input[name="company_name"]');if(input&&!input.placeholder)input.placeholder='Search supplier by name, VAT, PAN or phone';});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('companyBillForm');
+    if (!form) return;
+    form.addEventListener('wheel', function (event) {
+        if (event.target.matches('input.qty')) event.preventDefault();
+    }, {passive: false});
+    form.addEventListener('keydown', function (event) {
+        if (event.target.matches('input.qty') && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+            event.preventDefault();
+        }
+    });
+});
 </script>
 <style>
 .stock-item-cell{position:relative}
