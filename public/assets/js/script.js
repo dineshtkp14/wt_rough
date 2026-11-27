@@ -1125,6 +1125,9 @@ function handleOldPriceSearch() {
 
                         positionOldPriceBox(input, resultBox);
                         resultBox.show();
+                        requestAnimationFrame(function () {
+                            positionOldPriceBox(input, resultBox);
+                        });
                         triggerOldPriceClick();
                     },
                 });
@@ -1147,14 +1150,14 @@ function handleOldPriceSearch() {
 
 function positionOldPriceBox(input, resultBox) {
     const rect = input.getBoundingClientRect();
-    resultBox.css({
-        position: "fixed",
-        left: rect.left + "px",
-        top: rect.bottom + 4 + "px",
-        width: Math.max(rect.width, 340) + "px",
-        right: "auto",
-        zIndex: 99999,
-    });
+    const box = resultBox[0];
+    if (!box) return;
+    box.style.setProperty("position", "fixed", "important");
+    box.style.setProperty("left", rect.left + "px", "important");
+    box.style.setProperty("top", rect.bottom + 4 + "px", "important");
+    box.style.setProperty("width", Math.max(rect.width, 340) + "px", "important");
+    box.style.setProperty("right", "auto", "important");
+    box.style.setProperty("z-index", "99999", "important");
 }
 
 function triggerOldPriceClick() {
