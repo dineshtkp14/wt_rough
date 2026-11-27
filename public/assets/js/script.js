@@ -578,7 +578,7 @@ function inputHTML(counter) {
                 </td>
                 <td class="unstocked-cell">
                     <div class="old-price-wrapper position-relative">
-                        <input autocomplete="off" type="text" placeholder="Unstocked Name" class="form-control sales-input old-price-input" id="unstockedInput" value="" data-id="${counter}" data-name="unstocked">
+                     <input autocomplete="new-password" type="text" placeholder="Unstocked Name" class="form-control sales-input old-price-input" id="unstockedInput" value="" data-id="${counter}" data-name="unstocked">
                         <div class="old-price-result-box" data-id="${counter}" style="display:none;"></div>
                     </div>
                 </td>
@@ -1159,6 +1159,16 @@ function positionOldPriceBox(input, resultBox) {
     box.style.setProperty("right", "auto", "important");
     box.style.setProperty("z-index", "99999", "important");
 }
+
+$(window)
+    .off("scroll.oldpricePosition resize.oldpricePosition")
+    .on("scroll.oldpricePosition resize.oldpricePosition", function () {
+        $(".old-price-result-box:visible").each(function () {
+            const dataId = $(this).data("id");
+            const input = $(`.old-price-input[data-id="${dataId}"]`)[0];
+            if (input) positionOldPriceBox(input, $(this));
+        });
+    });
 
 function triggerOldPriceClick() {
     $(".old-price-result-item")
