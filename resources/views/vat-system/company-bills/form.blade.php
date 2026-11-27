@@ -321,6 +321,9 @@ document.addEventListener('DOMContentLoaded', function () {
     function bind(input) {
         if (input.dataset.stockSuggestionBound) return;
         input.dataset.stockSuggestionBound = '1';
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('autocorrect', 'off');
+        input.setAttribute('spellcheck', 'false');
         input.closest('td').classList.add('stock-item-cell');
         input.addEventListener('focus', function () { render(input); });
         input.addEventListener('input', function () { render(input); });
