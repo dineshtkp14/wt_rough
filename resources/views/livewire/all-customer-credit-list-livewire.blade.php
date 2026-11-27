@@ -992,8 +992,19 @@
             box-shadow: 0 5px 10px rgba(15, 23, 42, .18);
         }
 
-        .customer-safety-button.make-safe { background: linear-gradient(135deg, #0f766e, #059669); }
-        .customer-safety-button.make-unsafe { background: linear-gradient(135deg, #b45309, #c2410c); }
+        .customer-safety-button.make-safe {
+            background: linear-gradient(135deg, #0f766e, #059669);
+            padding: 7px 13px;
+            font-size: 12px;
+        }
+
+        .customer-safety-button.make-unsafe {
+            background: linear-gradient(135deg, #b45309, #c2410c);
+            position: relative;
+            top: 3px;
+            padding: 5px 9px;
+            font-size: 10px;
+        }
         .mobile-safety-control { margin-top: 5px; }
 
         .customer-note-cell {
