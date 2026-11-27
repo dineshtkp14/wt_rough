@@ -255,6 +255,87 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded',function(){const input=document.querySelector('input[name="company_name"]');if(input&&!input.placeholder)input.placeholder='Search supplier by name, VAT, PAN or phone';});
 </script>
 <style>
+.company-bill-form .stock-item-cell{position:relative}
+.company-bill-form .stock-item-menu{position:fixed;z-index:2147483000;display:none;max-height:330px;overflow:auto;background:#fff;border:1px solid #b9cbea;border-radius:12px;box-shadow:0 14px 30px rgba(15,47,87,.2);padding:6px}
+.company-bill-form .stock-item-menu.show{display:block}
+.company-bill-form .stock-item-option{display:block;width:100%;padding:10px 12px;text-align:left;background:#fff;border:0;border-bottom:1px solid #edf2f8;border-radius:8px;color:#173b72;cursor:pointer}
+.company-bill-form .stock-item-option:last-child{border-bottom:0}
+.company-bill-form .stock-item-option:hover{background:#eef6ff}
+.company-bill-form .stock-item-option strong,.company-bill-form .stock-item-option small{display:block}
+.company-bill-form .stock-item-option strong{font-size:14px;font-weight:800}
+.company-bill-form .stock-item-option small{margin-top:4px;color:#64748b;font-size:11px}
+.company-bill-form .stock-item-empty{padding:12px;color:#64748b;font-size:13px}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const body = document.querySelector('#items tbody');
+    if (!body) return;
+    const stockItems = @json($stockItems ?? []);
+    const menu = document.createElement('div');
+    menu.className = 'stock-item-menu';
+    document.body.appendChild(menu);
+    let activeInput = null;
+
+    function positionMenu() {
+        if (!activeInput || !menu.classList.contains('show')) return;
+        const rect = activeInput.getBoundingClientRect();
+        const height = Math.min(menu.scrollHeight || 240, 330);
+        const top = rect.bottom + height + 8 > window.innerHeight && rect.top > height + 8
+            ? rect.top - height - 5 : rect.bottom + 5;
+        menu.style.left = rect.left + 'px';
+        menu.style.top = top + 'px';
+        menu.style.width = Math.max(rect.width, 320) + 'px';
+    }
+
+    function render(input) {
+        activeInput = input;
+        const query = input.value.trim().toLowerCase();
+        const matches = stockItems.filter(item => (item.item_name || '').toLowerCase().includes(query)).slice(0, 8);
+        menu.innerHTML = matches.length ? matches.map((item, index) =>
+            '<button type="button" class="stock-item-option" data-index="' + index + '">' +
+            '<strong><i class="fa-solid fa-boxes-stacked me-1"></i>' + item.item_name + '</strong>' +
+            '<small><i class="fa-solid fa-cubes me-1"></i>In stock: ' + Number(item.quantity || 0).toFixed(3) + ' ' + (item.unit || '') +
+            ' &nbsp; <i class="fa-solid fa-tag me-1"></i>Purchase rate: ' + (item.purchase_rate ?? '—') +
+            (item.hs_code ? ' &nbsp; H.S.: ' + item.hs_code : '') + '</small></button>'
+        ).join('') : '<div class="stock-item-empty"><i class="fa-solid fa-circle-info me-1"></i>No items currently in stock.</div>';
+        menu.classList.add('show');
+        menu.querySelectorAll('.stock-item-option').forEach((button, index) => {
+            button.addEventListener('mousedown', function (event) {
+                event.preventDefault();
+                const item = matches[index];
+                const row = input.closest('tr');
+                input.value = item.item_name || '';
+                const set = (selector, value) => { const field = row.querySelector(selector); if (field && value !== null && value !== undefined) field.value = value; };
+                set('input[name$="[unit]"]', item.unit || 'PCS');
+                set('input[name$="[hs_code]"]', item.hs_code || '');
+                set('input[name$="[rate]"]', item.purchase_rate ?? '');
+                menu.classList.remove('show');
+                input.dispatchEvent(new Event('input', {bubbles: true}));
+            });
+        });
+        positionMenu();
+    }
+
+    function bind(input) {
+        if (input.dataset.stockSuggestionBound) return;
+        input.dataset.stockSuggestionBound = '1';
+        input.closest('td').classList.add('stock-item-cell');
+        input.addEventListener('focus', function () { render(input); });
+        input.addEventListener('input', function () { render(input); });
+    }
+
+    body.querySelectorAll('input[name$="[item_name]"]').forEach(bind);
+    body.addEventListener('focusin', function (event) {
+        if (event.target.matches('input[name$="[item_name]"]')) bind(event.target);
+    });
+    window.addEventListener('resize', positionMenu);
+    window.addEventListener('scroll', positionMenu, true);
+    document.addEventListener('mousedown', function (event) {
+        if (!event.target.closest('.stock-item-menu') && event.target !== activeInput) menu.classList.remove('show');
+    });
+});
+</script>
+<style>
 .company-bill-form .company-page-heading{display:grid!important;grid-template-columns:minmax(300px,1fr) minmax(360px,auto) auto;align-items:center;gap:22px;width:100%}
 .company-bill-form .company-page-heading>div:first-child{min-width:0}
 .company-bill-form .company-page-heading>div:first-child h1{white-space:normal;line-height:1.08}
