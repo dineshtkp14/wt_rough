@@ -690,6 +690,8 @@
 
         .clhs-search-panel {
             border-top: 5px solid #0f8f5f;
+            display: flex;
+            flex-direction: column;
         }
 
         .clhs-summary-panel {
@@ -927,7 +929,8 @@
         .ledger-search-safety {
             display: flex;
             width: max-content;
-            margin: 12px auto 0;
+            align-self: flex-start;
+            margin: auto 0 0;
         }
 
         .clhs-due-card {
