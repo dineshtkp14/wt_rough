@@ -1929,7 +1929,7 @@ public function oldpricecheck(Request $req)
             $q->where('inv.customerid', $customerid);
             $cid = $customerid;
 
-            $cinfo = customerinfo::select('id','name','address','email','phoneno','alternate_phoneno','remarks')
+             $cinfo = customerinfo::select('id','name','address','email','phoneno','alternate_phoneno','remarks','is_safe_customer')
                     ->find($customerid);
             if ($cinfo) $cusinfoforpdfok = collect([$cinfo]);
         }

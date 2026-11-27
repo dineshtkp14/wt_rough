@@ -128,10 +128,6 @@
                                 <p>{{ $customer->address ?? 'No address selected' }}</p>
                             </div>
 
-                            <a href="{{ route('chequedeposit.create') }}" class="clhs-cheque-btn">
-                                <i class="fas fa-money-bill-wave"></i>
-                                Cheque Deposit
-                            </a>
                         </div>
 
                         <div class="clhs-customer-meta">
@@ -144,6 +140,16 @@
                         <div class="clhs-customer-note">
                             <span>Notes</span>
                             <b>{{ $customer->remarks ?? '-' }}</b>
+                        </div>
+
+                        <div class="clhs-customer-safety {{ !empty($customer->is_safe_customer) ? 'is-safe' : 'is-unsafe' }}">
+                            @if(!empty($customer->is_safe_customer))
+                                <span class="clhs-safety-ticks"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i></span>
+                                <strong>SAFE CUSTOMER</strong>
+                            @else
+                                <i class="fa-solid fa-circle-xmark"></i>
+                                <strong>UNSAFE CUSTOMER</strong>
+                            @endif
                         </div>
 
                         <div class="clhs-due-card {{ $dueAmount < 0 ? 'is-negative' : '' }}">
@@ -892,6 +898,32 @@
             white-space: pre-wrap;
             word-break: break-word;
         }
+
+        .clhs-customer-safety {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0 2px;
+            padding: 8px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            letter-spacing: .04em;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, .10);
+        }
+
+        .clhs-customer-safety.is-safe {
+            color: #14532d;
+            background: linear-gradient(135deg, #ecfdf5, #86efac);
+            border: 1px solid #22c55e;
+        }
+
+        .clhs-customer-safety.is-unsafe {
+            color: #991b1b;
+            background: linear-gradient(135deg, #fff1f2, #fecaca);
+            border: 1px solid #f87171;
+        }
+
+        .clhs-safety-ticks { display: inline-flex; gap: 1px; font-size: 13px; }
 
         .clhs-due-card {
             background: #138c55;

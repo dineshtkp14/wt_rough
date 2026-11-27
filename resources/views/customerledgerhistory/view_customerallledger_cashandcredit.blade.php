@@ -120,10 +120,6 @@
                                 <h3>{{ $customer->name ?? 'Select a customer' }}</h3>
                                 <p>{{ $customer->address ?? 'No address selected' }}</p>
                             </div>
-                            <a href="{{ route('chequedeposit.create') }}" class="clhs-cheque-btn">
-                                <i class="fas fa-money-bill-wave"></i>
-                                Cheque Deposit
-                            </a>
                         </div>
 
                         <div class="clhs-customer-meta">
