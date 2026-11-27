@@ -1061,13 +1061,13 @@
             min-height: 25px;
             padding: 3px 6px;
             gap: 3px;
-            font-size: 8px;
+            font-size: 7px;
             line-height: 1;
             overflow: hidden;
             white-space: nowrap;
         }
 
-        .customer-safety-action i { flex: 0 0 auto; font-size: 9px; }
+        .customer-safety-action i { flex: 0 0 auto; font-size: 8px; }
         .customer-safety-action span { display: inline-block; overflow: visible; }
         .mobile-safety-control { margin-top: 5px; }
 
