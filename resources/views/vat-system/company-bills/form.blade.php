@@ -255,16 +255,16 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded',function(){const input=document.querySelector('input[name="company_name"]');if(input&&!input.placeholder)input.placeholder='Search supplier by name, VAT, PAN or phone';});
 </script>
 <style>
-.company-bill-form .stock-item-cell{position:relative}
-.company-bill-form .stock-item-menu{position:fixed;z-index:2147483000;display:none;max-height:330px;overflow:auto;background:#fff;border:1px solid #b9cbea;border-radius:12px;box-shadow:0 14px 30px rgba(15,47,87,.2);padding:6px}
-.company-bill-form .stock-item-menu.show{display:block}
-.company-bill-form .stock-item-option{display:block;width:100%;padding:10px 12px;text-align:left;background:#fff;border:0;border-bottom:1px solid #edf2f8;border-radius:8px;color:#173b72;cursor:pointer}
-.company-bill-form .stock-item-option:last-child{border-bottom:0}
-.company-bill-form .stock-item-option:hover{background:#eef6ff}
-.company-bill-form .stock-item-option strong,.company-bill-form .stock-item-option small{display:block}
-.company-bill-form .stock-item-option strong{font-size:14px;font-weight:800}
-.company-bill-form .stock-item-option small{margin-top:4px;color:#64748b;font-size:11px}
-.company-bill-form .stock-item-empty{padding:12px;color:#64748b;font-size:13px}
+.stock-item-cell{position:relative}
+.stock-item-menu{position:fixed;z-index:2147483000;display:none;max-height:330px;overflow:auto;background:#fff;border:1px solid #b9cbea;border-radius:12px;box-shadow:0 14px 30px rgba(15,47,87,.2);padding:6px}
+.stock-item-menu.show{display:block}
+.stock-item-option{display:block;width:100%;padding:10px 12px;text-align:left;background:#fff;border:0;border-bottom:1px solid #edf2f8;border-radius:8px;color:#173b72;cursor:pointer}
+.stock-item-option:last-child{border-bottom:0}
+.stock-item-option:hover{background:#eef6ff}
+.stock-item-option strong,.stock-item-option small{display:block}
+.stock-item-option strong{font-size:14px;font-weight:800}
+.stock-item-option small{margin-top:4px;color:#64748b;font-size:11px}
+.stock-item-empty{padding:12px;color:#64748b;font-size:13px}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
