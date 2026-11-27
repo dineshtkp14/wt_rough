@@ -925,6 +925,7 @@
             background: linear-gradient(135deg, #f0fdf4 0%, #bbf7d0 100%);
             border: 1px solid #4ade80;
             box-shadow: 0 4px 12px rgba(22, 163, 74, .18), inset 0 1px 0 rgba(255,255,255,.8);
+            min-height: 44px;
         }
 
         .clhs-customer-safety.is-unsafe {
@@ -950,9 +951,11 @@
         .clhs-safety-ticks {
             color: #15803d;
             gap: 0;
-            font-size: 9px;
-            letter-spacing: -3px;
-            padding-right: 3px;
+            font-size: 14px;
+            height: 31px;
+            letter-spacing: -4px;
+            padding-right: 5px;
+            width: 31px;
         }
 
         .clhs-safety-ticks i { margin-right: -1px; }
