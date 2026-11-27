@@ -1058,7 +1058,9 @@
             width: 100%;
             min-width: 0;
             justify-content: center;
-            font-size: 12px;
+            min-height: 29px;
+            padding: 4px 8px;
+            font-size: 10px;
             white-space: nowrap;
         }
         .mobile-safety-control { margin-top: 5px; }
