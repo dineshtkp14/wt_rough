@@ -82,6 +82,22 @@ class AllCustomerCreditListLivewire extends Component
                 'notes' => "Customer ID: {$customer->id} ({$customer->name}) changed from {$oldStatus} to {$status}.",
             ]);
         }
+
+        $this->dispatchBrowserEvent('customer-safety-updated', [
+            'customerId' => $customerId,
+            'isSafe' => $isSafe,
+        ]);
+        $this->skipRender();
+    }
+
+    public function toggleCustomerSafety(int $customerId): void
+    {
+        if (!Auth::check() || !Schema::hasColumn('customerinfos', 'is_safe_customer')) {
+            return;
+        }
+
+        $customer = customerinfo::findOrFail($customerId);
+        $this->setCustomerSafety($customerId, $customer->is_safe_customer ? 'unsafe' : 'safe');
     }
 
     public function openQuickPayment($customerId)

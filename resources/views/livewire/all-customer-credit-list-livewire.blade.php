@@ -160,7 +160,7 @@
                             Rs {{ number_format($dueAmount, 2) }}
                             @if($safetyColumnAvailable ?? false)
                                 <div class="customer-safety-control due-safety-control">
-                                    <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
+                                    <span data-customer-safety-badge="{{ $customer->id }}" class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
                                         @if(!empty($customer->is_safe_customer))
                                             <span class="customer-safety-ticks" aria-label="Verified safe"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i></span>
                                         @else
@@ -215,7 +215,7 @@
                                     </button>
                                 @endif
                                 @if($safetyColumnAvailable ?? false)
-                                    <button type="button" class="action-btn customer-safety-action {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')" title="Change customer safety status">
+                                    <button type="button" data-customer-safety-action="{{ $customer->id }}" class="action-btn customer-safety-action {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="toggleCustomerSafety({{ $customer->id }})" title="Change customer safety status">
                                         <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
                                         <span>Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}</span>
                                     </button>
@@ -262,7 +262,7 @@
                         Rs {{ number_format($dueAmount, 2) }}
                         @if($safetyColumnAvailable ?? false)
                             <div class="customer-safety-control mobile-safety-control">
-                                <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
+                                <span data-customer-safety-badge="{{ $customer->id }}" class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
                                     @if(!empty($customer->is_safe_customer))
                                         <span class="customer-safety-ticks" aria-label="Verified safe"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i></span>
                                     @else
@@ -351,7 +351,7 @@
                         </button>
                     @endif
                     @if($safetyColumnAvailable ?? false)
-                        <button type="button" class="action-btn customer-safety-action {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
+                        <button type="button" data-customer-safety-action="{{ $customer->id }}" class="action-btn customer-safety-action {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="toggleCustomerSafety({{ $customer->id }})">
                             <i class="fa-solid {{ !empty($customer->is_safe_customer) ? 'fa-ban' : 'fa-check' }}"></i>
                             <span>Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}</span>
                         </button>
@@ -1053,7 +1053,14 @@
 
         .customer-safety-action.make-safe { background: linear-gradient(135deg, #0f766e, #059669); }
         .customer-safety-action.make-unsafe { background: linear-gradient(135deg, #b45309, #c2410c); }
-        .customer-safety-action { font-size: 11px; min-width: 0; }
+        .customer-safety-action {
+            grid-column: 1 / -1;
+            width: 100%;
+            min-width: 0;
+            justify-content: center;
+            font-size: 12px;
+            white-space: nowrap;
+        }
         .mobile-safety-control { margin-top: 5px; }
 
         .customer-note-cell {
@@ -1777,4 +1784,24 @@
             }
         }
     </style>
+    <script>
+        window.addEventListener('customer-safety-updated', function (event) {
+            const id = event.detail.customerId;
+            const isSafe = Boolean(event.detail.isSafe);
+            document.querySelectorAll('[data-customer-safety-badge="' + id + '"]').forEach(function (badge) {
+                badge.classList.toggle('safe', isSafe);
+                badge.classList.toggle('unsafe', !isSafe);
+                badge.innerHTML = isSafe
+                    ? '<span class="customer-safety-ticks" aria-label="Verified safe"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i></span> Safe'
+                    : '<i class="fa-solid fa-circle-xmark"></i> Unsafe';
+            });
+            document.querySelectorAll('[data-customer-safety-action="' + id + '"]').forEach(function (button) {
+                button.classList.toggle('make-unsafe', isSafe);
+                button.classList.toggle('make-safe', !isSafe);
+                button.innerHTML = isSafe
+                    ? '<i class="fa-solid fa-ban"></i><span>Make Unsafe</span>'
+                    : '<i class="fa-solid fa-check"></i><span>Make Safe</span>';
+            });
+        });
+    </script>
 </div>
