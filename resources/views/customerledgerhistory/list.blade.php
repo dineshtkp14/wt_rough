@@ -903,28 +903,59 @@
         .clhs-customer-safety {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             margin: 12px 0 2px;
-            padding: 8px 13px;
+            min-height: 38px;
+            padding: 7px 14px 7px 10px;
             border-radius: 999px;
-            font-size: 12px;
-            letter-spacing: .04em;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, .10);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .06em;
+            line-height: 1;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        .clhs-customer-safety:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, .16);
         }
 
         .clhs-customer-safety.is-safe {
             color: #14532d;
-            background: linear-gradient(135deg, #ecfdf5, #86efac);
-            border: 1px solid #22c55e;
+            background: linear-gradient(135deg, #f0fdf4 0%, #bbf7d0 100%);
+            border: 1px solid #4ade80;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, .18), inset 0 1px 0 rgba(255,255,255,.8);
         }
 
         .clhs-customer-safety.is-unsafe {
             color: #991b1b;
-            background: linear-gradient(135deg, #fff1f2, #fecaca);
-            border: 1px solid #f87171;
+            background: linear-gradient(135deg, #fff7f7 0%, #fecaca 100%);
+            border: 1px solid #fb7185;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, .16), inset 0 1px 0 rgba(255,255,255,.8);
         }
 
-        .clhs-safety-ticks { display: inline-flex; gap: 1px; font-size: 13px; }
+        .clhs-customer-safety > i,
+        .clhs-safety-ticks {
+            align-items: center;
+            background: rgba(255, 255, 255, .72);
+            border-radius: 50%;
+            display: inline-flex;
+            height: 21px;
+            justify-content: center;
+            width: 21px;
+        }
+
+        .clhs-customer-safety > i { font-size: 12px; }
+
+        .clhs-safety-ticks {
+            color: #15803d;
+            gap: 0;
+            font-size: 9px;
+            letter-spacing: -3px;
+            padding-right: 3px;
+        }
+
+        .clhs-safety-ticks i { margin-right: -1px; }
 
         .ledger-search-safety {
             display: flex;
