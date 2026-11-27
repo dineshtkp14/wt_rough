@@ -22,7 +22,7 @@
 <div id="purchaseFilteredGrandTotal" data-server-total="{{ (float)($grandTotal ?? 0) }}" data-server-taxable="{{ (float)($taxableTotal ?? 0) }}" class="alert alert-primary d-flex justify-content-between align-items-center py-2 mb-3"><strong><i class="fa fa-calculator me-1"></i>Selected Totals</strong><strong>Taxable (Without VAT): Rs <span class="taxable-total">{{ number_format((float)($taxableTotal ?? 0), 2) }}</span> &nbsp; | &nbsp; Grand Total (With VAT): Rs <span class="grand-total">{{ number_format((float)($grandTotal ?? 0), 2) }}</span></strong></div>
 <div class="card"><div class="table-responsive"><table class="table table-hover mb-0"><thead class="table-primary"><tr><th>Bill No.</th><th>Date</th><th>Company ID</th><th>Company</th><th>VAT/PAN</th><th class="text-end">Grand Total (VAT Included)</th><th>Actions</th></tr></thead><tbody>
 @forelse($bills as $bill)@php($total=$bill->items->sum(fn($i)=>(float)$i->quantity*(float)$i->rate))@php($taxable=$bill->items->where('is_taxable',true)->sum(fn($i)=>(float)$i->quantity*(float)$i->rate))@php($grand=$total+round($taxable*.13,2))
-<tr><td><strong>#{{ $bill->bill_no }}</strong></td><td>{{ $bill->bill_date->format('Y-m-d') }}<br><small class="text-primary fw-bold">B.S. {{ \App\Support\NepaliDate::adToBsString($bill->bill_date->format('Y-m-d'),'en') }}</small></td><td>{{ $bill->supplier_id ? '#'.$bill->supplier_id : '-' }}</td><td>{{ $bill->company_name }}</td><td>{{ $bill->company_vat_no ?: ($bill->company_pan_no ?: '-') }}</td><td class="text-end fw-bold">{{ number_format($grand,2) }}</td><td><a href="{{ route('vat-system.company-bills.show',$bill) }}" class="btn btn-info btn-sm text-white">View</a> <a href="{{ route('vat-system.company-bills.edit',$bill) }}" class="btn btn-warning btn-sm">Edit</a><form class="d-inline" method="post" action="{{ route('vat-system.company-bills.destroy',$bill) }}" onsubmit="return confirm('Delete this company bill?')">@csrf @method('DELETE')<button class="btn btn-danger btn-sm">Delete</button></form></td></tr>
+<tr><td><strong>#{{ $bill->bill_no }}</strong></td><td>{{ $bill->bill_date->format('Y-m-d') }}<br><small class="text-primary fw-bold">B.S. {{ \App\Support\NepaliDate::adToBsString($bill->bill_date->format('Y-m-d'),'en') }}</small></td><td>{{ $bill->supplier_id ? '#'.$bill->supplier_id : '-' }}</td><td>{{ $bill->company_name }}</td><td>{{ $bill->company_vat_no ?: ($bill->company_pan_no ?: '-') }}</td><td class="text-end fw-bold">{{ number_format($grand,2) }}</td><td><a href="{{ route('vat-system.company-bills.show',$bill) }}" class="btn btn-info btn-sm text-white">View</a> <a href="{{ route('vat-system.company-bills.edit',$bill) }}" class="btn btn-warning btn-sm">Edit</a><form class="d-inline company-bill-delete-form" method="post" action="{{ route('vat-system.company-bills.destroy',$bill) }}" data-bill-no="{{ $bill->bill_no }}" data-company="{{ $bill->company_name }}" data-amount="{{ number_format($grand,2) }}">@csrf @method('DELETE')<button class="btn btn-danger btn-sm">Delete</button></form></td></tr>
 @empty<tr><td colspan="7" class="text-center p-5">No purchase bills saved for {{ $firm->name }}.</td></tr>@endforelse
 </tbody></table></div><div class="p-3">{{ $bills->links() }}</div></div></div></div>
 <style>
@@ -45,5 +45,22 @@ document.addEventListener('DOMContentLoaded',function(){const table=document.que
 </script>
 <script>
 document.addEventListener('DOMContentLoaded',function(){const originalFetch=window.fetch;window.fetch=function(input,init){try{const url=new URL(typeof input==='string'?input:input.url,window.location.origin);if(url.searchParams.has('search')){const current=new URLSearchParams(window.location.search);['bs_month','bs_from','bs_to'].forEach(k=>{if(current.has(k)&&!url.searchParams.has(k))url.searchParams.set(k,current.get(k));});input=url.toString();}}catch(e){}return originalFetch.call(this,input,init);};});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.company-bill-delete-form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            const billNo = form.dataset.billNo || '-';
+            const company = form.dataset.company || '-';
+            const amount = form.dataset.amount || '0.00';
+            const message = 'Do you want to delete this company bill?\n\n' +
+                'Bill No: #' + billNo + '\n' +
+                'Company: ' + company + '\n' +
+                'Amount: Rs ' + amount + '\n\n' +
+                'The related stock quantity will also be reversed.';
+            if (!window.confirm(message)) event.preventDefault();
+        });
+    });
+});
 </script>
 @endsection
