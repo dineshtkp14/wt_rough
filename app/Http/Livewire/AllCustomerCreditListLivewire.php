@@ -25,6 +25,7 @@ class AllCustomerCreditListLivewire extends Component
 
     public $searchTerm = '';
     public $sortBy = 'high_to_low';
+    public $safetyFilter = 'all';
     public $showQuickPaymentModal = false;
     public $showAgeBreakdownModal = false;
     public $ageBreakdownModalTitle = '';
@@ -50,6 +51,37 @@ class AllCustomerCreditListLivewire extends Component
     public function updatingSortBy()
     {
         $this->resetPage();
+    }
+
+    public function updatingSafetyFilter()
+    {
+        $this->resetPage();
+    }
+
+    public function setCustomerSafety(int $customerId, string $status): void
+    {
+        if (!Auth::check() || !Schema::hasColumn('customerinfos', 'is_safe_customer')) {
+            return;
+        }
+
+        if (!in_array($status, ['safe', 'unsafe'], true)) {
+            return;
+        }
+
+        $customer = customerinfo::findOrFail($customerId);
+        $isSafe = $status === 'safe';
+        $oldStatus = (bool) $customer->is_safe_customer ? 'safe' : 'unsafe';
+
+        if ($oldStatus !== $status) {
+            $customer->is_safe_customer = $isSafe;
+            $customer->save();
+
+            Trackcustomerinfos::create([
+                'title' => 'Customer safety status updated',
+                'updated_by' => session('user_email') ?: Auth::user()->email,
+                'notes' => "Customer ID: {$customer->id} ({$customer->name}) changed from {$oldStatus} to {$status}.",
+            ]);
+        }
     }
 
     public function openQuickPayment($customerId)
@@ -385,6 +417,7 @@ class AllCustomerCreditListLivewire extends Component
             ->whereDate('date', now()->toDateString());
         $todayCollectionAmount = (clone $todayCollectionQuery)->sum('credit');
         $todayCollectionCount = (clone $todayCollectionQuery)->count();
+        $safetyColumnAvailable = Schema::hasColumn('customerinfos', 'is_safe_customer');
 
         return view('livewire.all-customer-credit-list-livewire', [
             'customers' => $customers,
@@ -399,6 +432,7 @@ class AllCustomerCreditListLivewire extends Component
             'highestDueCustomer' => $highestDueCustomer,
             'todayCollectionAmount' => $todayCollectionAmount,
             'todayCollectionCount' => $todayCollectionCount,
+            'safetyColumnAvailable' => $safetyColumnAvailable,
         ]);
     }
 
@@ -505,6 +539,10 @@ class AllCustomerCreditListLivewire extends Component
             $selectColumns[] = 'c.last_credit_reminder_sent_at';
         }
 
+        if (Schema::hasColumn('customerinfos', 'is_safe_customer')) {
+            $selectColumns[] = 'c.is_safe_customer';
+        }
+
         // Keep the page readable during deployment before the note migration
         // has been executed on the server.
         if (Schema::hasColumn('customerinfos', 'credit_list_note')) {
@@ -589,6 +627,17 @@ class AllCustomerCreditListLivewire extends Component
 
         if ($this->sortBy === 'customer') {
             $query->where('c.type', 'customer');
+        }
+
+        if (Schema::hasColumn('customerinfos', 'is_safe_customer')) {
+            if ($this->safetyFilter === 'safe') {
+                $query->where('c.is_safe_customer', true);
+            } elseif ($this->safetyFilter === 'unsafe') {
+                $query->where(function ($statusQuery) {
+                    $statusQuery->where('c.is_safe_customer', false)
+                        ->orWhereNull('c.is_safe_customer');
+                });
+            }
         }
 
         if ($this->sortBy === 'more_than_45_days') {

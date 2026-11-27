@@ -29,6 +29,13 @@
                 <option value="oldest">Oldest</option>
             </select>
         </div>
+        <div class="toolbar-filter">
+            <select wire:model="safetyFilter" aria-label="Customer safety filter">
+                <option value="all">All Customers</option>
+                <option value="safe">Safe Customers</option>
+                <option value="unsafe">Unsafe Customers</option>
+            </select>
+        </div>
         <button type="button" class="toolbar-pdf-btn" wire:click="generatePDF">
             <i class="fas fa-file-pdf"></i>
             <span>Download PDF</span>
@@ -133,6 +140,16 @@
                                 <span class="reminder-line {{ $lastReminder->isToday() ? 'sent-today' : '' }}">
                                     Reminder: {{ $lastReminder->isToday() ? 'today' : $lastReminder->format('Y-m-d') }}
                                 </span>
+                            @endif
+                            @if($safetyColumnAvailable ?? false)
+                                <div class="customer-safety-control">
+                                    <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
+                                        {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
+                                    </span>
+                                    <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
+                                        Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}
+                                    </button>
+                                </div>
                             @endif
                         </td>
                         <td>
@@ -248,6 +265,16 @@
                         <strong>{{ $customer->phoneno ?? '-' }}</strong>
                         @if(!empty($customer->alternate_phoneno) && $customer->alternate_phoneno !== $customer->phoneno)
                             <small>{{ $customer->alternate_phoneno }}</small>
+                        @endif
+                        @if($safetyColumnAvailable ?? false)
+                            <div class="customer-safety-control mobile-safety-control">
+                                <span class="customer-safety-badge {{ !empty($customer->is_safe_customer) ? 'safe' : 'unsafe' }}">
+                                    {{ !empty($customer->is_safe_customer) ? 'Safe' : 'Unsafe' }}
+                                </span>
+                                <button type="button" class="customer-safety-button {{ !empty($customer->is_safe_customer) ? 'make-unsafe' : 'make-safe' }}" wire:click="setCustomerSafety({{ $customer->id }}, '{{ !empty($customer->is_safe_customer) ? 'unsafe' : 'safe' }}')">
+                                    Make {{ !empty($customer->is_safe_customer) ? 'Unsafe' : 'Safe' }}
+                                </button>
+                            </div>
                         @endif
                     </div>
                     <div>
@@ -906,6 +933,41 @@
             text-align: right;
             white-space: nowrap;
         }
+
+        .customer-safety-control {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 7px;
+        }
+
+        .customer-safety-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .customer-safety-badge.safe { background: #dcfce7; color: #166534; }
+        .customer-safety-badge.unsafe { background: #fee2e2; color: #991b1b; }
+
+        .customer-safety-button {
+            border: 0;
+            border-radius: 5px;
+            padding: 4px 7px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .customer-safety-button.make-safe { background: #0f766e; }
+        .customer-safety-button.make-unsafe { background: #b45309; }
+        .mobile-safety-control { margin-top: 5px; }
 
         .customer-note-cell {
             min-width: 280px;
