@@ -942,6 +942,8 @@
             display: flex;
             align-items: center;
             flex-wrap: wrap;
+            flex-direction: column;
+            align-items: flex-end;
             gap: 7px;
             margin-top: 8px;
         }
@@ -966,7 +968,13 @@
             box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
         }
 
-        .customer-safety-badge.safe { background: #dcfce7; border-color: #86efac; color: #166534; }
+        .customer-safety-badge.safe {
+            background: #dcfce7;
+            border-color: #86efac;
+            color: #166534;
+            padding: 7px 13px;
+            font-size: 13px;
+        }
         .customer-safety-badge.unsafe { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
         .customer-safety-badge i { font-size: 12px; }
 
