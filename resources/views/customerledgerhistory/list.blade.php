@@ -113,6 +113,15 @@
                             <i class="fa-solid fa-file-invoice"></i>
                             add invoice
                         </a>
+                        <div class="clhs-customer-safety ledger-search-safety {{ !empty($customer->is_safe_customer) ? 'is-safe' : 'is-unsafe' }}">
+                            @if(!empty($customer->is_safe_customer))
+                                <span class="clhs-safety-ticks"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i></span>
+                                <strong>SAFE CUSTOMER</strong>
+                            @else
+                                <i class="fa-solid fa-circle-xmark"></i>
+                                <strong>UNSAFE CUSTOMER</strong>
+                            @endif
+                        </div>
                     @endif
                 </section>
 
@@ -140,16 +149,6 @@
                         <div class="clhs-customer-note">
                             <span>Notes</span>
                             <b>{{ $customer->remarks ?? '-' }}</b>
-                        </div>
-
-                        <div class="clhs-customer-safety {{ !empty($customer->is_safe_customer) ? 'is-safe' : 'is-unsafe' }}">
-                            @if(!empty($customer->is_safe_customer))
-                                <span class="clhs-safety-ticks"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i></span>
-                                <strong>SAFE CUSTOMER</strong>
-                            @else
-                                <i class="fa-solid fa-circle-xmark"></i>
-                                <strong>UNSAFE CUSTOMER</strong>
-                            @endif
                         </div>
 
                         <div class="clhs-due-card {{ $dueAmount < 0 ? 'is-negative' : '' }}">
@@ -924,6 +923,12 @@
         }
 
         .clhs-safety-ticks { display: inline-flex; gap: 1px; font-size: 13px; }
+
+        .ledger-search-safety {
+            display: flex;
+            width: max-content;
+            margin: 12px auto 0;
+        }
 
         .clhs-due-card {
             background: #138c55;
