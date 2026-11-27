@@ -946,16 +946,20 @@
             margin-top: 8px;
         }
 
-        .due-safety-control { justify-content: flex-end; }
+        .due-safety-control {
+            justify-content: flex-end;
+            margin-top: 12px;
+            padding-top: 2px;
+        }
 
         .customer-safety-badge {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            padding: 4px 9px;
+            padding: 5px 10px;
             border-radius: 999px;
             border: 1px solid transparent;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 950;
             letter-spacing: .04em;
             text-transform: uppercase;
@@ -972,9 +976,9 @@
             align-items: center;
             gap: 5px;
             border-radius: 7px;
-            padding: 5px 9px;
+            padding: 6px 11px;
             color: #fff;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 900;
             letter-spacing: .01em;
             cursor: pointer;
