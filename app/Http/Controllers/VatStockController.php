@@ -165,7 +165,19 @@ class VatStockController extends Controller
     public function exportPdf(Request $request){$firm=VatFirm::find(session('vat_firm_id'));if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);$stocks=$this->stockExportQuery($request,$firm->id);return Pdf::loadView('vat-system.stock.pdf',compact('stocks','firm'))->setPaper('a4','landscape')->download('vat-stock-'.$firm->id.'.pdf');}
     public function exportExcel(Request $request){$firm=VatFirm::find(session('vat_firm_id'));if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);$stocks=$this->stockExportQuery($request,$firm->id);$html=view('vat-system.stock.excel',compact('stocks','firm'))->render();return response($html,200,['Content-Type'=>'application/vnd.ms-excel; charset=UTF-8','Content-Disposition'=>'attachment; filename="vat-stock-'.$firm->id.'.xls"']);}
     public function adjust(Request $request,VatStock $stock){abort_unless((int)$stock->firm_id===(int)session('vat_firm_id'),404);$data=$request->validate(['type'=>'required|in:in,out','quantity'=>'required|numeric|gt:0','rate'=>'nullable|numeric|min:0','notes'=>'nullable|string|max:500']);if($data['type']==='out'&&$stock->quantity<$data['quantity'])return back()->withErrors(['quantity'=>'Insufficient stock. Available: '.$stock->quantity]);DB::transaction(function()use($stock,$data){$qty=(float)$data['quantity'];$before=(float)$stock->quantity;$after=$before+($data['type']==='in'?$qty:-$qty);$stock->update(['quantity'=>$after]);$stock->movements()->create(['movement_type'=>$data['type']==='out'?'adjustment_out':'adjustment_in','quantity'=>$qty,'rate'=>$data['rate']??0,'reference'=>'Manual adjustment','notes'=>$data['notes']??null,'user_email'=>session('user_email')?:auth()->user()?->email,'quantity_before'=>$before,'quantity_after'=>$after]);});return back()->with('success','Stock adjustment saved and recorded.');}
-    public function history(VatStock $stock){abort_unless((int)$stock->firm_id===(int)session('vat_firm_id'),404);$movements=$stock->movements()->latest()->paginate(30);return view('vat-system.stock.history',compact('stock','movements'));}
+    public function audit(){
+        abort_unless(auth()->user()?->isAdmin(), 403);
+        $firmId=(int)session('vat_firm_id');
+        abort_unless($firmId,404);
+        $deletedStocks=VatStock::withTrashed()->where('firm_id',$firmId)->whereNotNull('deleted_at')->withCount('movements')->latest('deleted_at')->paginate(30);
+        return view('vat-system.stock.audit',compact('deletedStocks'));
+    }
+    public function history($stock){
+        $stock=VatStock::withTrashed()->findOrFail($stock);
+        abort_unless((int)$stock->firm_id===(int)session('vat_firm_id'),404);
+        $movements=$stock->movements()->latest()->paginate(30);
+        return view('vat-system.stock.history',compact('stock','movements'));
+    }
     private function stockExportQuery(Request $request,int $firmId){
         $stocks=$this->stockQuery($request,$firmId)->with('movements')->get();
         return $stocks->each(function($stock){

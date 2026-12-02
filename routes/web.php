@@ -178,6 +178,7 @@ Route::get('/vat-system/change-firm', [VatSystemBillController::class, 'switchFi
   Route::get('/vat-system/stock/opening/{movement}/edit', [VatStockController::class, 'openingEdit'])->name('vat-system.stock.opening.edit');
   Route::put('/vat-system/stock/opening/{movement}', [VatStockController::class, 'openingUpdate'])->name('vat-system.stock.opening.update');
   Route::delete('/vat-system/stock/opening/{movement}', [VatStockController::class, 'openingDestroy'])->name('vat-system.stock.opening.destroy');
+  Route::get('/vat-system/stock/audit', [VatStockController::class, 'audit'])->name('vat-system.stock.audit');
   Route::get('/vat-system/stock', [VatStockController::class, 'index'])->name('vat-system.stock.index');
   Route::get('/vat-system/stock/{stock}/edit', [VatStockController::class, 'edit'])->name('vat-system.stock.edit');
   Route::put('/vat-system/stock/{stock}', [VatStockController::class, 'update'])->name('vat-system.stock.update');
