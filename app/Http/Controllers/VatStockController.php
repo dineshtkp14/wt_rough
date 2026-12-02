@@ -155,7 +155,7 @@ class VatStockController extends Controller
         if($changes){
             $quantity=(float)$stock->quantity;
             $stock->movements()->create([
-                'movement_type'=>'stock_details_updated','quantity'=>0,'rate'=>(float)$stock->purchase_rate,
+                'movement_type'=>'stock_details','quantity'=>0,'rate'=>(float)$stock->purchase_rate,
                 'reference'=>'Stock item details updated','notes'=>implode('; ',$changes),
                 'user_email'=>session('user_email')?:auth()->user()?->email,
                 'quantity_before'=>$quantity,'quantity_after'=>$quantity,
