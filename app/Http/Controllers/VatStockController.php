@@ -121,15 +121,46 @@ class VatStockController extends Controller
             'reorder_level'=>'nullable|numeric|min:0',
             'notes'=>'nullable|string|max:500',
         ]);
+        $before=[
+            'Item name'=>(string)$stock->item_name,
+            'HSN code'=>(string)($stock->hs_code??''),
+            'Unit'=>(string)$stock->unit,
+            'Purchase rate'=>(string)$stock->purchase_rate,
+            'Sale rate'=>(string)$stock->sale_rate,
+            'Reorder level'=>(string)$stock->reorder_level,
+            'Notes'=>(string)($stock->notes??''),
+        ];
+        $after=[
+            'Item name'=>trim($data['item_name']),
+            'HSN code'=>trim((string)($data['hs_code']??'')),
+            'Unit'=>trim($data['unit']),
+            'Purchase rate'=>(string)($data['purchase_rate']??0),
+            'Sale rate'=>(string)($data['sale_rate']??0),
+            'Reorder level'=>(string)($data['reorder_level']??0),
+            'Notes'=>(string)($data['notes']??''),
+        ];
+        $changes=[];
+        foreach($before as $label=>$oldValue){
+            if($oldValue !== $after[$label]) $changes[]=$label.': "'.$oldValue.'" → "'.$after[$label].'"';
+        }
         $stock->update([
-            'item_name'=>trim($data['item_name']),
-            'hs_code'=>trim((string)($data['hs_code']??'')) ?: null,
-            'unit'=>trim($data['unit']),
+            'item_name'=>$after['Item name'],
+            'hs_code'=>$after['HSN code'] ?: null,
+            'unit'=>$after['Unit'],
             'purchase_rate'=>(float)($data['purchase_rate']??0),
             'sale_rate'=>(float)($data['sale_rate']??0),
             'reorder_level'=>(float)($data['reorder_level']??0),
             'notes'=>$data['notes']??null,
         ]);
+        if($changes){
+            $quantity=(float)$stock->quantity;
+            $stock->movements()->create([
+                'movement_type'=>'stock_details_updated','quantity'=>0,'rate'=>(float)$stock->purchase_rate,
+                'reference'=>'Stock item details updated','notes'=>implode('; ',$changes),
+                'user_email'=>session('user_email')?:auth()->user()?->email,
+                'quantity_before'=>$quantity,'quantity_after'=>$quantity,
+            ]);
+        }
         return redirect()->route('vat-system.stock.index')->with('success','Stock item updated successfully.');
     }
     public function destroy(VatStock $stock){
