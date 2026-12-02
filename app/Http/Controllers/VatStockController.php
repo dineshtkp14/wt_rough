@@ -133,6 +133,7 @@ class VatStockController extends Controller
         return redirect()->route('vat-system.stock.index')->with('success','Stock item updated successfully.');
     }
     public function destroy(VatStock $stock){
+        abort_unless(auth()->user()?->isAdmin(), 403);
         abort_unless((int)$stock->firm_id === (int)session('vat_firm_id'), 404);
         DB::transaction(function () use ($stock) {
             $quantity = (float)$stock->quantity;
