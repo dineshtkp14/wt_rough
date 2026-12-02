@@ -200,7 +200,10 @@ class VatStockController extends Controller
         abort_unless(auth()->user()?->isAdmin(), 403);
         $firmId=(int)session('vat_firm_id');
         abort_unless($firmId,404);
-        $deletedStocks=VatStock::withTrashed()->where('firm_id',$firmId)->whereNotNull('deleted_at')->withCount('movements')->latest('deleted_at')->paginate(30);
+        $search=trim((string)request('search'));
+        $query=VatStock::withTrashed()->where('firm_id',$firmId)->whereNotNull('deleted_at')->when($search!=='',fn($q)=>$q->where(function($q)use($search){$q->where('item_name','like','%'.$search.'%')->orWhere('unit','like','%'.$search.'%');}))->withCount('movements')->latest('deleted_at');
+        if(request()->expectsJson()) return response()->json(['total'=>(clone $query)->count(),'items'=>$query->limit(100)->get()->map(fn($stock)=>['id'=>$stock->id,'item_name'=>$stock->item_name,'unit'=>$stock->unit,'quantity'=>(float)$stock->quantity,'deleted_at'=>$stock->deleted_at?->format('Y-m-d H:i'),'movements'=>$stock->movements_count,'history_url'=>route('vat-system.stock.history',$stock->id)])]);
+        $deletedStocks=$query->paginate(30)->withQueryString();
         return view('vat-system.stock.audit',compact('deletedStocks'));
     }
     public function history($stock){
