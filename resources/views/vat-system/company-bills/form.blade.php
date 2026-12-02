@@ -291,6 +291,7 @@ document.addEventListener('DOMContentLoaded', function () {
     menu.className = 'stock-item-menu';
     document.body.appendChild(menu);
     let activeInput = null;
+    const boundInputs = new WeakSet();
 
     function positionMenu() {
         if (!activeInput || !menu.classList.contains('show')) return;
@@ -335,8 +336,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function bind(input) {
-        if (input.dataset.stockSuggestionBound) return;
-        input.dataset.stockSuggestionBound = '1';
+        if (boundInputs.has(input)) return;
+        boundInputs.add(input);
         input.setAttribute('autocomplete', 'off');
         input.setAttribute('autocorrect', 'off');
         input.setAttribute('spellcheck', 'false');
