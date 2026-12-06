@@ -297,6 +297,7 @@
             #invoiceTableBody tr.delete-pending select option{background:#000;color:#fff}
         </style>
         <style>
+            .quick-last-selected{color:#475569;font-size:12px;font-weight:700;margin-left:4px;max-width:300px;display:inline-block;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;white-space:nowrap}
             .quick-price-list-result-selected h1{color:#14532d!important}
             .quick-price-list-result-selected .price-list-result-top strong,
             .quick-price-list-result-selected .price-list-result-meta,
@@ -415,7 +416,7 @@
                     </div>
                     <div id="quickPriceListControls" class="quick-price-list-controls" hidden>
                         <div id="quickCategoryFilters" class="quick-category-filters"></div>
-                        <div class="quick-selection-bar"><span><strong id="quickSelectedCount">0</strong> selected</span><button type="button" id="addQuickSelectedItems" class="btn btn-success btn-sm">Add Selected Items</button></div>
+                        <div class="quick-selection-bar"><span><strong id="quickSelectedCount">0</strong> selected <small id="quickLastSelectedItem" class="quick-last-selected" hidden></small></span><button type="button" id="addQuickSelectedItems" class="btn btn-success btn-sm">Add Selected Items</button></div>
                     </div>
                     <div class="search-box">
                         <input type="text" class="search-input" placeholder="Search Items" id="searchProductInput" autocomplete="off">

@@ -28,6 +28,7 @@ let quickPriceListMode = false;
 let quickPriceCatalog = [];
 let quickSelectedItems = {};
 let quickCategoryFilter = "";
+let quickLastSelectedItem = "";
 
 let counter = 0;
 let percentSystemEnabled = false;
@@ -1321,6 +1322,7 @@ function openQuickPriceListPicker() {
     quickPriceListMode = true;
     quickPriceCatalog = [];
     quickSelectedItems = {};
+    quickLastSelectedItem = "";
     quickCategoryFilter = "";
 
     let lastRow = $("#invoiceTableBody tr[id^='inputRow']").last();
@@ -1341,6 +1343,7 @@ function openQuickPriceListPicker() {
     $("#quickPriceListControls").prop("hidden", false);
     $("#quickCategoryFilters").empty();
     $("#quickSelectedCount").text("0");
+    $("#quickLastSelectedItem").text("").prop("hidden", true);
     $("#searchProductInput").val("");
     $("#productResultWrapper").show();
     $("#modalWrapper").show();
@@ -1444,8 +1447,9 @@ function getQuickPriceCatalog() {
 function toggleQuickSelection(data, resultElement) {
     const key = String(data.price_list_id || data.id);
     if (quickSelectedItems[key]) { delete quickSelectedItems[key]; $(resultElement).removeClass("quick-price-list-result-selected"); }
-    else { quickSelectedItems[key] = data; $(resultElement).addClass("quick-price-list-result-selected"); }
+    else { quickSelectedItems[key] = data; quickLastSelectedItem = String(data.itemsname || ""); $(resultElement).addClass("quick-price-list-result-selected"); }
     $("#quickSelectedCount").text(Object.keys(quickSelectedItems).length);
+    $("#quickLastSelectedItem").text(quickLastSelectedItem ? " | Last selected: " + quickLastSelectedItem : "").prop("hidden", !quickLastSelectedItem);
 }
 
 function addQuickSelectedItemsToInvoice() {
