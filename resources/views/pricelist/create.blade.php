@@ -119,7 +119,7 @@
             row.innerHTML = [
                 '<td><span class="price-row-number"></span><button type="button" class="price-remove-btn" title="Remove row"><i class="fa-solid fa-trash"></i></button></td>',
                 '<td><input type="text" class="form-control" data-field="itemname" required autocomplete="off"></td>',
-                '<td><input type="search" class="form-control category-search" list="priceCategoryOptions" placeholder="Search category" autocomplete="off"><input type="hidden" data-field="category_id"></td>',
+                '<td><div class="category-picker"><input type="search" class="form-control category-search" placeholder="Search category" autocomplete="off"><div class="category-picker-menu"></div></div><input type="hidden" data-field="category_id"></td>',
                 '<td><select class="form-select" data-field="unit" required><option value="">select</option><option value="PCS">PCS</option><option value="KG">KG</option><option value="FEET">FEET</option><option value="MTR">MTR</option></select></td>',
                 '<td><input type="number" step="0.01" min="0" class="form-control" data-field="costprice" required></td>',
                 '<td><input type="number" step="0.01" min="0" class="form-control" data-field="saleprice" required></td>',
@@ -166,16 +166,20 @@
         }
 
         var categories = @json($categories);
-        var datalist = document.createElement('datalist');
-        datalist.id = 'priceCategoryOptions';
-        datalist.innerHTML = categories.map(function (category) { return '<option value="' + category.name.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">'; }).join('');
-        document.body.appendChild(datalist);
         function syncCategory(input) {
             var match = categories.find(function (category) { return category.name.toLowerCase() === input.value.trim().toLowerCase(); });
             input.closest('td').querySelector('[data-field="category_id"]').value = match ? match.id : '';
         }
-        tbody.addEventListener('input', function (event) { if (event.target.matches('.category-search')) syncCategory(event.target); });
-        tbody.addEventListener('change', function (event) { if (event.target.matches('.category-search')) syncCategory(event.target); });
+        function showCategoryMenu(input) {
+            var picker = input.closest('.category-picker'), menu = picker.querySelector('.category-picker-menu'), query = input.value.trim().toLowerCase();
+            var matches = categories.filter(function (category) { return category.name.toLowerCase().includes(query); });
+            menu.innerHTML = matches.length ? matches.map(function (category) { return '<button type="button" class="category-picker-option" data-id="' + category.id + '">' + category.name + '</button>'; }).join('') : '<div class="category-picker-empty">No category found</div>';
+            menu.classList.add('show');
+        }
+        tbody.addEventListener('focusin', function (event) { if (event.target.matches('.category-search')) showCategoryMenu(event.target); });
+        tbody.addEventListener('input', function (event) { if (event.target.matches('.category-search')) { syncCategory(event.target); showCategoryMenu(event.target); } });
+        tbody.addEventListener('mousedown', function (event) { var option = event.target.closest('.category-picker-option'); if (!option) return; event.preventDefault(); var picker = option.closest('.category-picker'), input = picker.querySelector('.category-search'); input.value = option.textContent; picker.closest('td').querySelector('[data-field="category_id"]').value = option.dataset.id; picker.querySelector('.category-picker-menu').classList.remove('show'); });
+        document.addEventListener('mousedown', function (event) { document.querySelectorAll('.category-picker-menu.show').forEach(function (menu) { if (!menu.closest('.category-picker').contains(event.target)) menu.classList.remove('show'); }); });
         tbody.querySelectorAll('[data-field="category_id"]').forEach(function (hidden) {
             var match = categories.find(function (category) { return String(category.id) === String(hidden.value); });
             if (match) hidden.closest('td').querySelector('.category-search').value = match.name;
@@ -377,5 +381,8 @@
             flex-direction: column;
         }
     }
+</style>
+<style>
+    .category-picker{position:relative}.category-picker-menu{background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 10px 22px rgba(15,23,42,.18);display:none;left:0;max-height:220px;overflow-y:auto;position:absolute;right:0;top:calc(100% + 4px);z-index:1000}.category-picker-menu.show{display:block}.category-picker-option{background:#fff;border:0;border-bottom:1px solid #eef2f7;color:#172033;display:block;padding:9px 11px;text-align:left;width:100%}.category-picker-option:hover{background:#eef4ff;color:#1d4ed8}.category-picker-empty{color:#64748b;padding:10px}
 </style>
 @stop

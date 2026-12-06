@@ -25,9 +25,8 @@
             </div>
             <div class="col-md-6">
                     <label for="category" class="form-label">Category</label>
-                    <input type="search" class="form-control @error('category_id') is-invalid @enderror" list="priceCategoryOptions" id="categorySearch" value="{{ old('category_id') ? optional($categories->firstWhere('id', old('category_id')))->name : ($pricelistdata->itemCategory?->name ?? $pricelistdata->category) }}" placeholder="Search category" autocomplete="off">
+                    <div class="category-picker"><input type="search" class="form-control @error('category_id') is-invalid @enderror" id="categorySearch" value="{{ old('category_id') ? optional($categories->firstWhere('id', old('category_id')))->name : ($pricelistdata->itemCategory?->name ?? $pricelistdata->category) }}" placeholder="Search category" autocomplete="off"><div class="category-picker-menu"></div></div>
                     <input type="hidden" name="category_id" id="category_id" value="{{ old('category_id', $pricelistdata->category_id) }}">
-                    <datalist id="priceCategoryOptions">@foreach($categories as $category)<option value="{{ $category->name }}">@endforeach</datalist>
                     @error('category_id')<p class="invalid-feedback">{{ $message }}</p>@enderror
             </div>
             <div class="col-md-6">
@@ -130,6 +129,7 @@
     @media (max-width: 700px) { .price-edit-container { padding: 0 12px; } .price-edit-fields { grid-template-columns: 1fr; padding: 18px; } .price-edit-actions { flex-direction: column-reverse; } .price-cancel-btn, .price-update-btn { text-align: center; width: 100%; } }
 </style>
 <script>
-document.addEventListener('DOMContentLoaded',function(){const input=document.getElementById('categorySearch'),hidden=document.getElementById('category_id'),categories=@json($categories);if(!input||!hidden)return;const sync=()=>{const match=categories.find(c=>c.name.toLowerCase()===input.value.trim().toLowerCase());hidden.value=match?match.id:''};input.addEventListener('input',sync);input.addEventListener('change',sync);});
+document.addEventListener('DOMContentLoaded',function(){const input=document.getElementById('categorySearch'),hidden=document.getElementById('category_id'),categories=@json($categories);if(!input||!hidden)return;const picker=input.closest('.category-picker'),menu=picker.querySelector('.category-picker-menu'),render=()=>{const q=input.value.trim().toLowerCase(),matches=categories.filter(c=>c.name.toLowerCase().includes(q));menu.innerHTML=matches.length?matches.map(c=>'<button type="button" class="category-picker-option" data-id="'+c.id+'">'+c.name+'</button>').join(''):'<div class="category-picker-empty">No category found</div>';menu.classList.add('show')};const sync=()=>{const match=categories.find(c=>c.name.toLowerCase()===input.value.trim().toLowerCase());hidden.value=match?match.id:''};input.addEventListener('focus',render);input.addEventListener('input',()=>{sync();render()});menu.addEventListener('mousedown',e=>{const option=e.target.closest('.category-picker-option');if(!option)return;e.preventDefault();input.value=option.textContent;hidden.value=option.dataset.id;menu.classList.remove('show')});document.addEventListener('mousedown',e=>{if(!picker.contains(e.target))menu.classList.remove('show')})});
 </script>
+<style>.category-picker{position:relative}.category-picker-menu{background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 10px 22px rgba(15,23,42,.18);display:none;left:0;max-height:220px;overflow-y:auto;position:absolute;right:0;top:calc(100% + 4px);z-index:1000}.category-picker-menu.show{display:block}.category-picker-option{background:#fff;border:0;border-bottom:1px solid #eef2f7;color:#172033;display:block;padding:9px 11px;text-align:left;width:100%}.category-picker-option:hover{background:#eef4ff;color:#1d4ed8}.category-picker-empty{color:#64748b;padding:10px}</style>
 @stop
