@@ -34,7 +34,7 @@
                 </div>
                 <select class="form-select" wire:model="categoryFilter" style="min-width:190px"><option value="">All Categories</option>@foreach($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select>
                 <button type="button" class="btn btn-outline-secondary" wire:click="clearFilters"><i class="fa-solid fa-rotate-left me-1"></i>Show All</button>
-                <button type="button" class="btn price-columns-button" id="priceColumnsButton" aria-pressed="false"><i class="fa-solid fa-table-columns me-1"></i><span>Hide Columns</span></button>
+                <button type="button" class="btn price-columns-button" id="priceColumnsButton" aria-pressed="true"><i class="fa-solid fa-table-columns me-1"></i><span>Show Columns</span></button>
                 <a href="{{ route('item-categories.index') }}" class="price-list-add-btn"><i class="fa-solid fa-folder-plus"></i> Add Category</a>
                 <a href="{{ route('pricelists.create') }}" class="price-list-add-btn"><i class="fa-solid fa-plus"></i> Add Price</a>
             </div>
@@ -138,7 +138,8 @@
 (function(){
     const storageKey='price-list-columns-hidden';
     const columns=['id','note','date','action'];
-    const isHidden=function(){return localStorage.getItem(storageKey)==='1';};
+    // Optional columns are hidden on first use; an explicit "0" restores them.
+    const isHidden=function(){return localStorage.getItem(storageKey)!=='0';};
     const applyColumns=function(){
         const hidden=isHidden();
         columns.forEach(function(name){document.querySelectorAll('.price-column-'+name).forEach(function(cell){cell.style.display=hidden?'none':'';});});
