@@ -296,8 +296,9 @@ public function edit($id)
     ];
 
     $distrinutors=customerledgerdetails::findOrfail($id);
+    $customer = customerinfo::find($distrinutors->customerid);
 
-    return view('customerdetails.edit',['payment'=>$distrinutors,'breadcrumb'=>$breadcrumb]);   
+    return view('customerdetails.edit',['payment'=>$distrinutors,'customer'=>$customer,'breadcrumb'=>$breadcrumb]);
     
 }
 }
