@@ -4,16 +4,18 @@
     .price-list-container .price-list-heading-modern strong{color:#172033;font-size:22px;font-weight:900;line-height:1.1}
     .price-list-container .price-list-heading-modern .price-list-count{color:#64748b;font-size:12px;font-weight:800;margin-left:6px;white-space:nowrap}
     .price-list-container .price-list-toolbar-modern .price-list-toolbar-right{align-items:center;display:flex;flex:1;gap:8px;justify-content:flex-end;min-width:0}
-    .price-list-container .price-list-toolbar-modern .price-list-search-wrap{flex:0 1 270px;max-width:270px;min-width:180px}
-    .price-list-container .price-list-toolbar-modern .form-select{flex:0 1 220px;height:40px;min-width:0!important;width:220px}
+    .price-list-container .price-list-toolbar-modern .price-list-search-wrap{flex:1 1 360px;max-width:420px;min-width:240px}
+    .price-list-container .price-list-toolbar-modern .price-list-search{font-size:15px;min-height:44px}
+    .price-list-container .price-list-toolbar-modern .price-list-search-wrap i{top:15px}
+    .price-list-container .price-list-toolbar-modern .form-select{flex:0 1 205px;height:40px;min-width:0!important;width:205px}
     .price-list-container .price-list-toolbar-modern .btn,
     .price-list-container .price-list-toolbar-modern .price-list-add-btn{align-items:center;display:inline-flex;font-size:13px;height:40px;justify-content:center;padding-left:10px;padding-right:10px;white-space:nowrap}
-    .price-list-container .price-list-bulk-toolbar{align-items:center;display:flex;flex-wrap:wrap;gap:10px;padding:9px 18px!important}
+    .price-list-container .price-list-bulk-toolbar{align-items:center;background:#f8fafc;display:flex;flex-wrap:wrap;gap:10px;padding:9px 18px!important}
     .price-list-container .price-list-bulk-toolbar .form-check{align-items:center;display:flex;gap:5px;margin:0!important}
     .price-list-container .price-list-bulk-toolbar .price-selected-count{color:#64748b;font-size:12px;font-weight:800;margin-right:auto}
     .price-list-container .price-list-bulk-toolbar .form-select{height:36px;max-width:220px}
     .price-list-container .price-list-bulk-toolbar .btn{height:36px;white-space:nowrap}
-    @media(max-width:1100px){.price-list-container .price-list-toolbar-modern{align-items:stretch;flex-direction:column;gap:10px;padding-left:18px!important}.price-list-container .price-list-heading-modern{justify-content:space-between}.price-list-container .price-list-toolbar-modern .price-list-toolbar-right{flex-wrap:wrap;justify-content:flex-start}.price-list-container .price-list-toolbar-modern .price-list-search-wrap{max-width:none;min-width:220px}.price-list-container .price-list-toolbar-modern .form-select{flex:1;min-width:170px!important}}
+    @media(max-width:1100px){.price-list-container .price-list-toolbar-modern{align-items:stretch;flex-direction:column;gap:10px;padding-left:18px!important}.price-list-container .price-list-heading-modern{justify-content:space-between}.price-list-container .price-list-toolbar-modern .price-list-toolbar-right{flex-wrap:wrap;justify-content:flex-start}.price-list-container .price-list-toolbar-modern .price-list-search-wrap{flex:1 1 100%;max-width:none;min-width:220px}.price-list-container .price-list-toolbar-modern .form-select{flex:1;min-width:170px!important}}
     @media(max-width:600px){.price-list-container .price-list-toolbar-modern .price-list-toolbar-right>*{flex:1 1 100%}.price-list-container .price-list-toolbar-modern .price-list-search-wrap{min-width:100%}.price-list-container .price-list-bulk-toolbar .price-selected-count{margin-right:0;width:100%}}
 </style>
 <div class="container price-list-container">
