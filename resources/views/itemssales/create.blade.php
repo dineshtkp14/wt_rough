@@ -297,6 +297,13 @@
             #invoiceTableBody tr.delete-pending select option{background:#000;color:#fff}
         </style>
         <style>
+            .category-discount-modal{align-items:start!important;overflow-y:auto!important;padding:34px 20px 20px!important}
+            .category-discount-dialog{display:flex!important;flex-direction:column!important;max-height:calc(100vh - 54px)!important;min-height:0!important}
+            .category-discount-header{flex:0 0 auto!important;padding-bottom:9px!important}
+            .category-discount-table-wrap{flex:0 1 auto!important;min-height:0!important;max-height:calc(100vh - 220px)!important;padding:9px 0!important}
+            .category-discount-grid-head>div,.category-discount-grid-row>div{padding:7px 10px!important}
+            .category-discount-grid-row input{min-height:32px!important;height:32px!important;padding:4px 8px!important}
+            .category-discount-actions{flex:0 0 auto!important;padding-top:9px!important}
             .category-discount-dialog{width:min(680px,calc(100vw - 32px))!important}
             .category-discount-table-wrap{max-width:100%!important;overflow-y:auto!important;overflow-x:hidden!important}
             .category-discount-grid{display:grid!important;grid-template-columns:minmax(0,1fr) 150px!important;gap:0!important;width:100%!important;max-width:100%!important}
