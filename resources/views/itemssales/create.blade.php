@@ -172,7 +172,7 @@
                                     <div class="discount-header-control">
                                         <span>Discount %</span>
                                         <button type="button" class="default-discount-btn" id="applyBulkDiscountBtn" title="Set discount for all rows">Set %</button>
-                                        <button type="button" class="category-discount-btn" id="applyCategoryDiscountBtn" title="Set different discounts by category">Category %</button>
+                                        <button type="button" class="category-discount-btn" id="applyCategoryDiscountBtn" title="Set different discounts by category">Cat %</button>
                                     </div>
                                 </th>
                                 <th>Price</th>
@@ -1995,10 +1995,20 @@ $(document).ready(function () {
     </style>
     <style>
         /* Invoice layout refinements: keep MRP unchanged while making long item names readable. */
+        .invoice-create-page .invoicetable th:nth-child(4),
+        .invoice-create-page .invoicetable td:nth-child(4) { width: 32% !important; }
+        .invoice-create-page .invoicetable th:nth-child(5),
+        .invoice-create-page .invoicetable td:nth-child(5) { min-width: 145px !important; width: 145px !important; }
         .invoice-create-page .invoicetable th:nth-child(6),
-        .invoice-create-page .invoicetable td:nth-child(6) { min-width: 78px; width: 78px; }
+        .invoice-create-page .invoicetable td:nth-child(6) { min-width: 104px !important; width: 104px !important; }
+        .invoice-create-page .invoicetable #unitInput { min-width:0; width:100%; padding-left:5px; padding-right:17px; white-space:nowrap; overflow:visible; text-overflow:clip; }
         .invoice-create-page .invoicetable th:nth-child(8),
-        .invoice-create-page .invoicetable td:nth-child(8) { min-width: 124px; width: 124px; }
+        .invoice-create-page .invoicetable td:nth-child(8) { min-width: 136px; width: 136px; }
+        .invoice-create-page .discount-header-control { align-items:center; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; line-height:1; }
+        .invoice-create-page .discount-header-control > span { display:block; flex:0 0 100%; text-align:center; }
+        .invoice-create-page .discount-header-control .default-discount-btn,
+        .invoice-create-page .discount-header-control .category-discount-btn { font-size:10px; padding:3px 5px; }
+        .invoice-create-page .discount-percent-cell .percent-discount-input { min-width:66px; width:66px; }
         .invoice-create-page .unstocked-cell #unstockedInput {
             display: block;
             min-height: 68px !important;
