@@ -735,7 +735,9 @@ function appendInputRow(rowData = null, forcedId = null) {
             rowEl.find("#selectProductLink h6").text(rowData.item_name || "");
             rowEl.find("#selectProductLink p").text("");
             rowEl.find("#unstockedInput").attr("disabled", "true");
-            rowEl.find("#unitInput").attr("disabled", "true");
+            if (!window.CREDIT_NOTE_EDIT_MODE) {
+                rowEl.find("#unitInput").attr("disabled", "true");
+            }
 
             if (rowData.max_quantity) {
                 rowEl.find("#quantityInput")
@@ -2005,6 +2007,7 @@ $(window).on("load", function () {
             hasError = true;
         } else if (
             currentUrl.indexOf("creditnotes/create") === -1 &&
+            !window.CREDIT_NOTE_EDIT_MODE &&
             $("#invoice_type").val().trim() === ""
         ) {
             // Check if invoice type is selected, but only if it's not a credit note creation page
@@ -2012,6 +2015,7 @@ $(window).on("load", function () {
             hasError = true;
         } else if (
             currentUrl.indexOf("creditnotes/create") === -1 &&
+            !window.CREDIT_NOTE_EDIT_MODE &&
             $("#invoice_type").val().trim() === "credit" &&
             !(parseInt(selectedCustomerCreditLimitDays, 10) > 0) &&
             !(parseInt(selectedCustomerDefaultCreditLimitDays, 10) > 0) &&
@@ -2088,6 +2092,7 @@ $(window).on("load", function () {
 
                 if (
                     currentUrl.indexOf("creditnotes/create") !== -1 ||
+                    window.CREDIT_NOTE_EDIT_MODE ||
                     currentUrl.indexOf("itemsales/create") !== -1 ||
                     currentUrl.indexOf("/invoice/") !== -1
                 ) {
@@ -2102,6 +2107,7 @@ $(window).on("load", function () {
             $("#submitBtn").attr("disabled", "disabled");
             if (
                 currentUrl.indexOf("creditnotes/create") !== -1 ||
+                window.CREDIT_NOTE_EDIT_MODE ||
                 currentUrl.indexOf("itemsales/create") !== -1 ||
                 currentUrl.indexOf("/invoice/") !== -1
             ) {

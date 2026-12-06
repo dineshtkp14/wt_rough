@@ -2,74 +2,38 @@
 @include('layouts.breadcrumb')
 
 @section('content')
-<div class="main-content"> 
-
+<div class="main-content cn-create-page cn-edit-page">
     @yield('breadcrumb')
-
-    <div class="card customer-card mb-4" id="customerCard" style="display: none;" style="">
-        <!-- ... existing card content ... -->
-    </div>
-
-    <div class="container mt-5">
-        @if (Session::has('success'))
-        <div class="alert bg-success text-white w-50">
-            {{ Session::get('success') }}
-            </div>
-        @endif
-    </div>
-
-    <div class="container">
-
-        <form class="row gx-5 gy-3" action="{{ route('cninvoice.update', $invoice->id) }}" method="post">
-            @csrf  
-            @method('put')
+    <div class="container-fluid">
+        <div class="cn-page-banner">
+            <div><div class="cn-kicker"><i class="fa-solid fa-rotate-left"></i> Edit Sales Return</div><h2>Edit Credit Note / Sales Return</h2><p>Update the complete credit note while preserving its original number.</p></div>
+            <div class="cn-number-box"><span>Credit Note No</span><strong>{{ $invoice->id }}</strong></div>
+        </div>
+        <div class="cn-action-row"><a href="{{ route('creditnotescustomeronlyview.billno', ['invoiceid' => $invoice->id]) }}" class="btn cn-dark-btn"><i class="fa-solid fa-arrow-left"></i> Back to Credit Note</a></div>
+        @if ($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+        <form action="{{ route('cninvoice.update', $invoice->id) }}" method="post" id="creditNoteEditForm">
+            @csrf @method('put')
             <input type="hidden" name="redirect_to" value="{{ request('redirect_to', '') }}">
-
-            <!-- ... existing form fields ... -->
-
-            <div class="col-md-6">
-                <label for="inputPassword4" class="form-label">Subtotal</label>
-                <input type="text" class="form-control @error('subtotal') is-invalid @enderror" 
-                    name="subtotal" value="{{ old('subtotal', $invoice->subtotal) }}">
-                @error('subtotal')
-                    <p class="invalid-feedback">{{ $message }}</p>
-                @enderror
+            <input type="hidden" id="customerIdInput" name="customerid" value="{{ $invoice->customerid }}">
+            <input type="hidden" id="salesArrInput" name="sales_arr" value=""><input type="hidden" id="finalArrInput" name="final_arr" value="">
+            <div class="cn-form-shell">
+                <div class="cn-entry-bar">
+                    <div class="cn-customer-picker"><div class="search-box">
+                        <input type="text" class="search-input" placeholder="Search Customer" id="searchCustomerInput" data-api="customer_search" autocomplete="off" value="{{ $customer?->name }}"><i class="fas fa-search search-icon"></i>
+                        <div class="result-wrapper" id="customerResultWrapper" style="display:none"><div class="result-box d-flex justify-content-start align-items-center" id="customerLoadingResultBox"><i class="fas fa-spinner"></i><h1 class="m-0 px-2">Loading</h1></div><div class="result-box d-flex justify-content-start align-items-center d-none" id="customerNotFoundResultBox"><i class="fas fa-triangle-exclamation"></i><h1 class="m-0 px-2">Record Not Found</h1></div><div id="customerResultList"></div></div>
+                    </div></div>
+                    <div class="selected-customer-inline cn-selected-customer" id="selectedCustomerInline"><div><span>Address</span><b id="selectedCustomerAddress">{{ $customer?->address ?? '-' }}</b></div><div><span>Contact</span><b id="selectedCustomerPhone">{{ $customer?->phoneno ?? '-' }}</b></div></div>
+                    <div class="cn-date-control"><div class="input-group"><span class="input-group-text">Date:</span><input type="date" class="form-control" id="salesDate" name="date" value="{{ $editData['date'] }}"></div></div>
+                </div>
+                <table class="invoicetable table-responsive bg-white cn-return-table"><tbody id="invoiceTableBody" style="max-height:none"><tr><th>S.N</th><th><button type="button" class="btn btn-success" id="addRowBtn"><i class="fa-solid fa-plus"></i></button></th><th>Items</th><th>Unstocked Name</th><th>Quantity</th><th>Unit (PCS/KG/FEET/MTR)</th><th>Price</th><th>Subtotal</th></tr></tbody></table>
+                <div class="row mt-4 mb-2 cn-summary-row"><div class="col-md-9"><label class="my-3"><b>Amount in words: </b><span id="totalAmountWords" style="text-transform:capitalize">...</span></label><textarea class="form-control" id="noteInput" rows="3" placeholder="Additional notes">{{ $editData['note'] }}</textarea></div><div class="col-md-3"><div class="input-group mb-1"><span class="input-group-text">Sub Total (Rs.)</span><input type="text" class="form-control" id="subTotalInputFinal" data-name="subtotal" disabled></div><div class="input-group mb-3"><span class="input-group-text">Discount (Rs.)</span><input type="text" class="form-control sales-input-final" id="discountInputFinal" data-name="discount"></div><div class="input-group"><span class="input-group-text">Total (Rs.)</span><input type="text" class="form-control" id="totalInputFinal" data-name="total" disabled></div><div class="error-message mb-2"><small class="text-danger fw-bold" id="errorText"></small></div><button type="button" class="btn cn-verify-btn btn-md" id="verifyBtn">Verify Changes</button><button type="submit" class="btn cn-submit-btn btn-md" id="submitBtn" style="display:none" disabled>Save Changes</button></div></div>
             </div>
-
-            <div class="col-md-6">
-                <label for="inputPassword4" class="form-label">Discount</label>
-                <input type="text" class="form-control @error('discount') is-invalid @enderror" 
-                    name="discount" value="{{ old('discount', $invoice->discount) }}">
-                @error('discount')
-                    <p class="invalid-feedback">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="col-md-6">
-                <label for="inputPassword4" class="form-label">Total</label>
-                <input type="text" class="form-control @error('total') is-invalid @enderror" 
-                    name="total" value="{{ old('total', $invoice->total) }}">
-                @error('total')
-                    <p class="invalid-feedback">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="col-md-6">
-                <label for="inputPassword4" class="form-label">Notes</label>
-                <textarea type="text" class="form-control @error('notes') is-invalid @enderror" 
-                    name="notes">{{ old('notes', $invoice->notes) }}</textarea>
-                @error('notes')
-                    <p class="invalid-feedback">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="d-grid gap-2 pt-2 pb-4">
-                <button type="submit" class="btn btn-lg btn-primary">Save</button>
-            </div>
-
         </form>
     </div>
-
+    <div class="modal-wrapper" id="modalWrapper" style="display:none"><div class="modal-container flex-css" id="modalContainer" data-close="true"><div class="modal-box"><div class="title flex-css mb-4"><h1>Select Item</h1></div><div class="search-box"><input type="text" class="search-input" placeholder="Search Item" id="searchProductInput"><i class="fas fa-search search-icon modal-search-icon"></i><div class="result-wrapper modal-result-wrapper" id="productResultWrapper" style="display:none"><div id="productLoadingResultBox"></div><div id="productNotFoundResultBox" class="d-none"></div><div id="productResultList"></div></div></div></div></div></div>
 </div>
-
+<script>window.CREDIT_NOTE_EDIT_MODE = true; window.INVOICE_EDIT_DATA = @json($editData);</script>
+<style>
+.cn-edit-page{background:linear-gradient(180deg,rgba(255,247,237,.9),rgba(255,255,255,0) 340px),#f8fafc}.cn-page-banner{align-items:center;background:#7c2d12;border-left:12px solid #f97316;box-shadow:0 18px 38px rgba(124,45,18,.18);color:#fff;display:flex;justify-content:space-between;margin:18px 0;padding:18px 22px}.cn-page-banner h2{color:#fff;font-size:32px;font-weight:900;margin:4px 0;text-transform:uppercase}.cn-page-banner p{color:#ffedd5;font-weight:700;margin:0}.cn-kicker{color:#fed7aa;font-size:14px;font-weight:900;text-transform:uppercase}.cn-number-box{background:#fff7ed;border:3px solid #fb923c;color:#7c2d12;min-width:190px;padding:12px 16px;text-align:center}.cn-number-box span,.cn-number-box strong{display:block}.cn-number-box span{font-size:13px;font-weight:900;text-transform:uppercase}.cn-number-box strong{font-size:38px;line-height:1}.cn-action-row{display:flex;gap:12px;justify-content:flex-end;margin-bottom:12px}.cn-dark-btn,.cn-verify-btn,.cn-submit-btn{border:0;color:#fff!important;font-weight:800}.cn-dark-btn{background:#3f2d16}.cn-form-shell{background:#fff;border:1px solid #fed7aa;box-shadow:0 18px 40px rgba(15,23,42,.08);padding:16px}.cn-entry-bar{align-items:center;background:#fff7ed;border:1px solid #fed7aa;display:flex;gap:14px;margin-bottom:16px;padding:16px}.cn-customer-picker{flex:0 1 430px;min-width:360px}.cn-selected-customer{display:flex;flex:1;gap:10px}.cn-selected-customer div{background:#fff;border:1px solid #fdba74;border-radius:8px;display:grid;gap:3px;padding:9px 12px}.cn-selected-customer span{color:#9a3412;font-size:11px;font-weight:900;text-transform:uppercase}.cn-selected-customer b{color:#111827;display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cn-date-control{width:250px}.cn-return-table{border:1px solid #fb923c;width:100%}.cn-return-table th{background:#f97316!important;border-color:#c2410c!important;color:#fff!important;font-size:15px;text-transform:uppercase}.cn-return-table td{background:#fffaf5;border-color:#fed7aa!important}.cn-summary-row{background:#fff7ed;border-top:4px solid #fb923c;margin-left:0;margin-right:0;padding:16px!important}.cn-summary-row textarea{border:1px solid #fdba74}.cn-verify-btn{background:#7c2d12}.cn-submit-btn{background:#ea580c}.cn-edit-page .cn-return-table .percent-system-col{display:none!important}.cn-edit-page .old-price-wrapper{position:relative}.cn-edit-page .old-price-input{min-height:74px;resize:vertical}.cn-edit-page .old-price-result-box{position:fixed;z-index:99999;background:#fff;border:1px solid #fdba74;box-shadow:0 16px 34px rgba(124,45,18,.22)}@media(max-width:900px){.cn-entry-bar{align-items:stretch;flex-direction:column}.cn-customer-picker,.cn-selected-customer,.cn-date-control{min-width:0;width:100%}.cn-selected-customer{flex-direction:column}.cn-page-banner{align-items:stretch;flex-direction:column;gap:14px}}
+</style>
 @stop
