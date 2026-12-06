@@ -1474,7 +1474,38 @@ function addQuickSelectedItemsToInvoice() {
     quickPriceListMode = originalMode;
     renderInvoiceRowsPage();
     getFinalCalculations();
+    window.setTimeout(focusFirstInvoiceQuantity, 0);
 }
+
+function invoiceRowHasItem(row) {
+    const rowElement = $("#inputRow" + row.id);
+    return Boolean(String(row.product || row.item_name || row.unstocked || rowElement.find("#selectProductLink h6").text() || "").trim());
+}
+
+function focusFirstInvoiceQuantity() {
+    const first = salesData.find(row => invoiceRowHasItem(row));
+    if (!first) return;
+    const field = $("#inputRow" + first.id + " #quantityInput")[0];
+    if (field) { field.focus({ preventScroll: true }); field.select(); }
+}
+
+$(document)
+    .off("keydown.quantityNavigation")
+    .on("keydown.quantityNavigation", "#invoiceTableBody #quantityInput", function (event) {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        event.stopPropagation();
+        const rowId = Number($(this).data("id"));
+        const rowIndex = salesData.findIndex(row => Number(row.id) === rowId);
+        if (rowIndex < 0) return;
+        $(this).trigger("input");
+        syncAllRowsFromDom();
+        getFinalCalculations();
+        const next = salesData.slice(rowIndex + 1).find(row => invoiceRowHasItem(row));
+        if (!next) return;
+        const nextField = $("#inputRow" + next.id + " #quantityInput")[0];
+        if (nextField) { nextField.focus({ preventScroll: true }); nextField.select(); }
+    });
 
 $(document).on("click.quickCategory", ".quick-category-filter", function () {
     quickCategoryFilter = String($(this).data("category") || "");
