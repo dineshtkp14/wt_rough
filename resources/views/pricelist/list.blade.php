@@ -20,6 +20,8 @@
 @livewireScripts
 </div>
 <style>
+    /* The Livewire toolbar now provides the page title and breadcrumb context. */
+    .price-list-page > .mainbreadcrumb { display: none; }
     .price-list-page > .container { max-width: 1680px; padding: 0; width: 100%; }
     .price-list-card { background: #fff; border: 1px solid #dbe3ef; border-radius: 14px; box-shadow: 0 14px 32px rgba(15,23,42,.08); overflow: hidden; }
     .price-list-toolbar { align-items: center; background: linear-gradient(135deg,#f8fafc,#eef4ff); border-bottom: 1px solid #dbe3ef; display: flex; gap: 16px; justify-content: space-between; padding: 18px 20px; }

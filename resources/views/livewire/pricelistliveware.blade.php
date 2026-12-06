@@ -1,10 +1,28 @@
+<style>
+    .price-list-container .price-list-toolbar-modern{align-items:center;display:flex;gap:18px;justify-content:space-between;padding:14px 18px!important}
+    .price-list-container .price-list-heading-modern{align-items:center;display:flex;gap:10px;min-width:210px}
+    .price-list-container .price-list-heading-modern strong{color:#172033;font-size:22px;font-weight:900;line-height:1.1}
+    .price-list-container .price-list-heading-modern .price-list-count{color:#64748b;font-size:12px;font-weight:800;margin-left:6px;white-space:nowrap}
+    .price-list-container .price-list-toolbar-modern .price-list-toolbar-right{align-items:center;display:flex;flex:1;gap:8px;justify-content:flex-end;min-width:0}
+    .price-list-container .price-list-toolbar-modern .price-list-search-wrap{flex:1;max-width:280px;min-width:150px}
+    .price-list-container .price-list-toolbar-modern .form-select{height:40px;min-width:170px!important}
+    .price-list-container .price-list-toolbar-modern .btn,
+    .price-list-container .price-list-toolbar-modern .price-list-add-btn{align-items:center;display:inline-flex;height:40px;justify-content:center;white-space:nowrap}
+    .price-list-container .price-list-bulk-toolbar{align-items:center;display:flex;flex-wrap:wrap;gap:10px;padding:9px 18px!important}
+    .price-list-container .price-list-bulk-toolbar .form-check{align-items:center;display:flex;gap:5px;margin:0!important}
+    .price-list-container .price-list-bulk-toolbar .price-selected-count{color:#64748b;font-size:12px;font-weight:800;margin-right:auto}
+    .price-list-container .price-list-bulk-toolbar .form-select{height:36px;max-width:220px}
+    .price-list-container .price-list-bulk-toolbar .btn{height:36px;white-space:nowrap}
+    @media(max-width:1100px){.price-list-container .price-list-toolbar-modern{align-items:stretch;flex-direction:column;gap:10px}.price-list-container .price-list-heading-modern{justify-content:space-between}.price-list-container .price-list-toolbar-modern .price-list-toolbar-right{flex-wrap:wrap;justify-content:flex-start}.price-list-container .price-list-toolbar-modern .price-list-search-wrap{max-width:none;min-width:220px}.price-list-container .price-list-toolbar-modern .form-select{flex:1;min-width:170px!important}}
+    @media(max-width:600px){.price-list-container .price-list-toolbar-modern .price-list-toolbar-right>*{flex:1 1 100%}.price-list-container .price-list-toolbar-modern .price-list-search-wrap{min-width:100%}.price-list-container .price-list-bulk-toolbar .price-selected-count{margin-right:0;width:100%}}
+</style>
 <div class="container price-list-container">
   
     <div class="card text-center price-list-card">
-        <div class="price-list-toolbar">
-            <div class="price-list-heading">
+        <div class="price-list-toolbar price-list-toolbar-modern">
+            <div class="price-list-heading price-list-heading-modern">
                 <span class="price-list-heading-icon"><i class="fa-solid fa-tags"></i></span>
-                <div><small>Inventory pricing</small><strong>Items Price List</strong></div>
+                <div><strong>Items Price List <span class="price-list-count">({{ $pricelist->total() }} items)</span></strong></div>
             </div>
             <div class="price-list-toolbar-right">
                 <div class="price-list-search-wrap">
@@ -17,12 +35,10 @@
                 <a href="{{ route('pricelists.create') }}" class="price-list-add-btn"><i class="fa-solid fa-plus"></i> Add Price</a>
             </div>
         </div>
-        @php $activeCategory = $categoryFilter !== '' ? $categories->firstWhere('id', $categoryFilter) : null; @endphp
-        <div class="px-3 py-2 border-bottom text-muted small"><strong>{{ $activeCategory?->name ?? ($uncategorizedOnly ? 'Uncategorized' : 'All Items') }}</strong> — Total: <strong>{{ $pricelist->total() }}</strong></div>
         @if (session('success'))<div class="alert alert-success m-3 mb-0">{{ session('success') }}</div>@endif
-        <div class="d-flex align-items-center gap-2 flex-wrap p-3 border-bottom">
+        <div class="price-list-bulk-toolbar border-bottom">
             <label class="form-check mb-0"><input class="form-check-input" type="checkbox" wire:model="uncategorizedOnly"> <span class="form-check-label fw-bold">Uncategorized only</span></label>
-            <span class="text-muted small">{{ count($selectedItems) }} selected</span>
+            <span class="price-selected-count">{{ count($selectedItems) }} selected</span>
             <select class="form-select form-select-sm" wire:model="bulkCategory" style="max-width:240px"><option value="">Assign category...</option>@foreach($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select>
             <button type="button" class="btn btn-primary btn-sm" wire:click="bulkAssignCategory" @disabled(!count($selectedItems))><i class="fa-solid fa-tags me-1"></i>Assign Category</button>
         </div>
