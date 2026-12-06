@@ -1548,6 +1548,9 @@ function triggerProductResultClick() {
             const data = JSON.parse(decodeURIComponent($(this).attr("data-value")));
             if (quickPriceListMode) {
                 toggleQuickSelection(data, this);
+                productSearchQuery = "";
+                $("#searchProductInput").val("").trigger("focus");
+                renderQuickPriceResults();
                 return;
             }
             const isPriceList = data.source_type === "price_list";

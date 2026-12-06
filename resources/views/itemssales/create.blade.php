@@ -297,6 +297,13 @@
             #invoiceTableBody tr.delete-pending select option{background:#000;color:#fff}
         </style>
         <style>
+            .quick-price-list-result-selected h1{color:#14532d!important}
+            .quick-price-list-result-selected .price-list-result-top strong,
+            .quick-price-list-result-selected .price-list-result-meta,
+            .quick-price-list-result-selected .price-list-result-meta span{color:#166534!important}
+            .quick-price-list-result-selected .price-list-result-badge{background:#15803d!important;border-color:#166534!important;color:#fff!important}
+        </style>
+        <style>
             .category-discount-modal{align-items:start!important;overflow-y:auto!important;padding:34px 20px 20px!important}
             .category-discount-dialog{display:flex!important;flex-direction:column!important;max-height:calc(100vh - 54px)!important;min-height:0!important}
             .category-discount-header{flex:0 0 auto!important;padding-bottom:9px!important}
