@@ -1998,12 +1998,16 @@ $(document).ready(function () {
         .invoice-create-page .invoicetable th:nth-child(4),
         .invoice-create-page .invoicetable td:nth-child(4) { width: 32% !important; }
         .invoice-create-page .invoicetable th:nth-child(5),
-        .invoice-create-page .invoicetable td:nth-child(5) { min-width: 145px !important; width: 145px !important; }
+        .invoice-create-page .invoicetable td:nth-child(5) { min-width: 136px !important; width: 136px !important; }
+        .invoice-create-page .invoicetable th:nth-child(7),
+        .invoice-create-page .invoicetable td:nth-child(7) { min-width: 166px !important; width: 166px !important; }
         .invoice-create-page .invoicetable th:nth-child(6),
         .invoice-create-page .invoicetable td:nth-child(6) { min-width: 104px !important; width: 104px !important; }
         .invoice-create-page .invoicetable #unitInput { min-width:0; width:100%; padding-left:5px; padding-right:17px; white-space:nowrap; overflow:visible; text-overflow:clip; }
         .invoice-create-page .invoicetable th:nth-child(8),
         .invoice-create-page .invoicetable td:nth-child(8) { min-width: 136px; width: 136px; }
+        .invoice-create-page .invoicetable th:nth-child(9),
+        .invoice-create-page .invoicetable td:nth-child(9) { min-width: 176px !important; width: 176px !important; }
         .invoice-create-page .discount-header-control { align-items:center; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; line-height:1; }
         .invoice-create-page .discount-header-control > span { display:block; flex:0 0 100%; text-align:center; }
         .invoice-create-page .discount-header-control .default-discount-btn,
@@ -2011,9 +2015,9 @@ $(document).ready(function () {
         .invoice-create-page .discount-percent-cell .percent-discount-input { min-width:66px; width:66px; }
         .invoice-create-page .unstocked-cell #unstockedInput {
             display: block;
-            min-height: 68px !important;
-            height: 68px !important;
-            line-height: 1.25 !important;
+            min-height: 50px !important;
+            height: 50px !important;
+            line-height: 1.2 !important;
             overflow-wrap: anywhere !important;
             white-space: pre-wrap !important;
             resize: vertical;
