@@ -29,6 +29,7 @@ let quickPriceCatalog = [];
 let quickSelectedItems = {};
 let quickCategoryFilter = "";
 let quickLastSelectedItem = "";
+let quickSelectionOrder = [];
 
 let counter = 0;
 let percentSystemEnabled = false;
@@ -793,6 +794,12 @@ function calculatePercentSellingPrice(listPrice, discountPercent) {
     return (mrp - (mrp * discount / 100)).toFixed(2);
 }
 
+function normalizeInvoiceUnit(value) {
+    const unit = String(value || "").trim().toUpperCase();
+    const aliases = { "PCS": "PCS", "PC": "PCS", "PIECE": "PCS", "PIECES": "PCS", "KG": "KG", "KGS": "KG", "FEET": "FEET", "FT": "FEET", "FOOT": "FEET", "MTR": "MTR", "M": "MTR", "METER": "MTR", "METRE": "MTR", "METERS": "MTR", "METRES": "MTR" };
+    return aliases[unit] || "";
+}
+
 function updatePercentRowPricing(index, dataId) {
     const row = salesData[index];
 
@@ -1323,6 +1330,7 @@ function openQuickPriceListPicker() {
     quickPriceCatalog = [];
     quickSelectedItems = {};
     quickLastSelectedItem = "";
+    quickSelectionOrder = [];
     quickCategoryFilter = "";
 
     let lastRow = $("#invoiceTableBody tr[id^='inputRow']").last();
@@ -1446,8 +1454,18 @@ function getQuickPriceCatalog() {
 
 function toggleQuickSelection(data, resultElement) {
     const key = String(data.price_list_id || data.id);
-    if (quickSelectedItems[key]) { delete quickSelectedItems[key]; $(resultElement).removeClass("quick-price-list-result-selected"); }
-    else { quickSelectedItems[key] = data; quickLastSelectedItem = String(data.itemsname || ""); $(resultElement).addClass("quick-price-list-result-selected"); }
+    if (quickSelectedItems[key]) {
+        delete quickSelectedItems[key];
+        quickSelectionOrder = quickSelectionOrder.filter(selectedKey => selectedKey !== key);
+        $(resultElement).removeClass("quick-price-list-result-selected");
+    } else {
+        quickSelectedItems[key] = data;
+        quickSelectionOrder = quickSelectionOrder.filter(selectedKey => selectedKey !== key);
+        quickSelectionOrder.push(key);
+        $(resultElement).addClass("quick-price-list-result-selected");
+    }
+    const lastKey = [...quickSelectionOrder].reverse().find(selectedKey => quickSelectedItems[selectedKey]);
+    quickLastSelectedItem = lastKey ? String(quickSelectedItems[lastKey].itemsname || "") : "";
     $("#quickSelectedCount").text(Object.keys(quickSelectedItems).length);
     $("#quickLastSelectedItem").text(quickLastSelectedItem ? " | Last selected: " + quickLastSelectedItem : "").prop("hidden", !quickLastSelectedItem);
 }
@@ -1468,6 +1486,8 @@ function addQuickSelectedItemsToInvoice() {
         temp.trigger("click").remove();
     });
     quickSelectedItems = {};
+    quickSelectionOrder = [];
+    quickLastSelectedItem = "";
     quickPriceCatalog = [];
     $("#quickPriceListControls").prop("hidden", true);
     $("#modalWrapper").hide();
@@ -1622,16 +1642,16 @@ function triggerProductResultClick() {
 
             //mywork
             if (isPriceList) {
-                const priceListUnit = data.unit || "choose";
+                const priceListUnit = normalizeInvoiceUnit(data.unit);
                 $(`#inputRow${currentID} #unitInput`)
-                    .val(priceListUnit)
+                    .val(priceListUnit || "choose")
                     .prop("disabled", false);
-                salesData[currentIndex]["unit"] = priceListUnit === "choose" ? "" : `${priceListUnit}`;
+                salesData[currentIndex]["unit"] = priceListUnit;
             } else {
                 $(`#inputRow${currentID} #unitInput`)
-                    .val(data.unit)
+                    .val(normalizeInvoiceUnit(data.unit) || "choose")
                     .prop("disabled", true);
-                salesData[currentIndex]["unit"] = `${data.unit}`;
+                salesData[currentIndex]["unit"] = normalizeInvoiceUnit(data.unit);
             }
 
             if (!isPriceList && currentUrl.indexOf("creditnotes/create") === -1) {
