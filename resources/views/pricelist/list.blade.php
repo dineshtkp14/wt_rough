@@ -22,6 +22,7 @@
 <style>
     /* The Livewire toolbar now provides the page title and breadcrumb context. */
     .price-list-page > .mainbreadcrumb { display: none; }
+    .price-list-page { padding-top: 26px; }
     .price-list-page > .container { max-width: 1680px; padding: 0; width: 100%; }
     .price-list-card { background: #fff; border: 1px solid #dbe3ef; border-radius: 14px; box-shadow: 0 14px 32px rgba(15,23,42,.08); overflow: hidden; }
     .price-list-toolbar { align-items: center; background: linear-gradient(135deg,#f8fafc,#eef4ff); border-bottom: 1px solid #dbe3ef; display: flex; gap: 16px; justify-content: space-between; padding: 18px 20px; }
@@ -55,6 +56,10 @@
     .price-list-footer nav { display: flex; justify-content: flex-end; }
     .price-list-footer .pagination { margin: 0; }
     .price-list-empty { color: #64748b; padding: 38px !important; text-align: center; }
-    @media (max-width: 700px) { .price-list-toolbar { align-items: stretch; flex-direction: column; } .price-list-toolbar-right { flex-direction: column; } .price-list-search { width: 100%; } .price-list-add-btn { justify-content: center; width: 100%; } .price-list-table-wrap { padding: 12px; } }
+    .price-list-toolbar-modern .form-select { background-color: #fff !important; border: 1px solid #cbd5e1 !important; color: #172033 !important; opacity: 1 !important; }
+    .price-list-toolbar-modern .form-select option { background: #fff; color: #172033; }
+    .price-list-toolbar-modern .price-list-search { background: #fff; color: #172033; }
+    .price-list-toolbar-modern .price-list-search::placeholder { color: #64748b; opacity: 1; }
+    @media (max-width: 700px) { .price-list-page { padding-top: 16px; } .price-list-toolbar { align-items: stretch; flex-direction: column; } .price-list-toolbar-right { flex-direction: column; } .price-list-search { width: 100%; } .price-list-add-btn { justify-content: center; width: 100%; } .price-list-table-wrap { padding: 12px; } }
 </style>
 @stop
