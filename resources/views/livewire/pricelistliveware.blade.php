@@ -11,6 +11,8 @@
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input type="text" class="price-list-search" placeholder="Search item name or ID" wire:model="searchTerm">
                 </div>
+                <select class="form-select" wire:model="categoryFilter" style="min-width:190px"><option value="">All Categories</option>@foreach($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select>
+                <a href="{{ route('item-categories.index') }}" class="price-list-add-btn"><i class="fa-solid fa-folder-plus"></i> Add Category</a>
                 <a href="{{ route('pricelists.create') }}" class="price-list-add-btn"><i class="fa-solid fa-plus"></i> Add Price</a>
             </div>
         </div>
@@ -38,7 +40,7 @@
                     <tr>
                         <td data-label="Id">{{$i->id}}</td>
                         <td data-label="Name">{{ $i->itemname }}</td>
-                        <td data-label="Category">{{ $i->category ?: '-' }}</td>
+                        <td data-label="Category">{{ $i->itemCategory?->name ?: ($i->category ?: '-') }}</td>
                         <td data-label="Unit">{{ $i->unit ?: '-' }}</td>
                         <td data-label="Address">{{ $i->saleprice}}</td>
                         <td data-label="Contact No.">{{ $i->note }}</td>

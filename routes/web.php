@@ -64,6 +64,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ItemsalesController;
 use App\Http\Controllers\openingbalanceController;
 use App\Http\Controllers\PricelistController;
+use App\Http\Controllers\ItemCategoryController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\ExpensesController;
 use App\Http\Controllers\TrackCustomerLedgerPayment;
@@ -268,6 +269,10 @@ Route::post('/pricelists',[PricelistController::class,'store'])->name('pricelist
 Route::get('/pricelists/{pricelist}/edit',[PricelistController::class,'edit'])->name('pricelists.edit');
 Route::put('/pricelists/{pricelists}',[PricelistController::class,'update'])->name('pricelists.update');
 Route::delete('/pricelists/{customerinfo}',[PricelistController::class,'destroy'])->name('pricelists.destroy');
+Route::get('/item-categories', [ItemCategoryController::class, 'index'])->name('item-categories.index');
+Route::post('/item-categories', [ItemCategoryController::class, 'store'])->name('item-categories.store');
+Route::put('/item-categories/{category}', [ItemCategoryController::class, 'update'])->name('item-categories.update');
+Route::delete('/item-categories/{category}', [ItemCategoryController::class, 'destroy'])->name('item-categories.destroy');
 
 Route::get('/expenses',[ExpensesController::class,'index'])->name('expenses.index');
 Route::get('/expenses/create',[ExpensesController::class,'create'])->name('expenses.create');

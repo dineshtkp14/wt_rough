@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\pricelist;
+use App\Models\ItemCategory;
 use Illuminate\Support\Facades\Validator;
 
 use Illuminate\Http\Request;
@@ -37,7 +38,7 @@ class PricelistController extends Controller
         ];
         
        
-        return view('pricelist.create',['breadcrumb'=>$breadcrumb]);
+        return view('pricelist.create',['breadcrumb'=>$breadcrumb, 'categories'=>ItemCategory::orderBy('name')->get()]);
     }
 
     return redirect('/login');
@@ -56,7 +57,7 @@ class PricelistController extends Controller
 
         'items' => 'required|array|min:1|max:12',
         'items.*.itemname' => 'required|string|max:255',
-        'items.*.category' => 'nullable|string|max:100',
+        'items.*.category_id' => 'nullable|integer|exists:item_categories,id',
         'items.*.unit' => 'required|string|in:PCS,KG,FEET,MTR',
         'items.*.costprice' => 'required|numeric',
         'items.*.saleprice' => 'required|numeric',
@@ -69,7 +70,7 @@ class PricelistController extends Controller
         foreach ($req->items as $item) {
             $pricelistobj=new pricelist();
             $pricelistobj->itemname=$item['itemname'];
-            $pricelistobj->category=$item['category'] ?? null;
+            $pricelistobj->category_id=$item['category_id'] ?? null;
             $pricelistobj->unit=$item['unit'];
             $pricelistobj->costprice=$item['costprice'];
             $pricelistobj->saleprice=$item['saleprice'];
@@ -99,7 +100,7 @@ class PricelistController extends Controller
         ];
         $priceistdata=pricelist::findOrfail($id);
 
-        return view('pricelist.edit',['pricelistdata'=>$priceistdata,'breadcrumb'=>$breadcrumb]);
+        return view('pricelist.edit',['pricelistdata'=>$priceistdata,'breadcrumb'=>$breadcrumb, 'categories'=>ItemCategory::orderBy('name')->get()]);
         
     }
     return redirect('/login');
@@ -111,7 +112,7 @@ class PricelistController extends Controller
         $validator=Validator::make($req->all(),[
 
             'itemname'=>'required',
-        'category'=>'nullable|string|max:100',
+        'category_id'=>'nullable|integer|exists:item_categories,id',
         'unit'=>'required|string|in:PCS,KG,FEET,MTR',
         'costprice'=>'required|numeric', 
         'saleprice'=>'required|numeric', 
@@ -125,7 +126,7 @@ class PricelistController extends Controller
           
         $pricelistobj= pricelist::find($id);
         $pricelistobj->itemname=$req->itemname;
-        $pricelistobj->category=$req->category;
+        $pricelistobj->category_id=$req->category_id;
         $pricelistobj->unit=$req->unit;
         $pricelistobj->costprice=$req->costprice;
         $pricelistobj->saleprice=$req->saleprice;

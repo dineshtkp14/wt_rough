@@ -20,7 +20,7 @@
         @php
             $oldPriceItems = old('items', [[
                 'itemname' => '',
-                'category' => '',
+                'category_id' => '',
                 'unit' => '',
                 'costprice' => '',
                 'saleprice' => '',
@@ -119,7 +119,7 @@
             row.innerHTML = [
                 '<td><span class="price-row-number"></span><button type="button" class="price-remove-btn" title="Remove row"><i class="fa-solid fa-trash"></i></button></td>',
                 '<td><input type="text" class="form-control" data-field="itemname" required autocomplete="off"></td>',
-                '<td><input type="text" class="form-control" data-field="category" placeholder="e.g. Electrical" autocomplete="off"></td>',
+                '<td><input type="search" class="form-control category-search" list="priceCategoryOptions" placeholder="Search category" autocomplete="off"><input type="hidden" data-field="category_id"></td>',
                 '<td><select class="form-select" data-field="unit" required><option value="">select</option><option value="PCS">PCS</option><option value="KG">KG</option><option value="FEET">FEET</option><option value="MTR">MTR</option></select></td>',
                 '<td><input type="number" step="0.01" min="0" class="form-control" data-field="costprice" required></td>',
                 '<td><input type="number" step="0.01" min="0" class="form-control" data-field="saleprice" required></td>',
@@ -164,6 +164,22 @@
         if (!tbody.querySelectorAll('tr').length) {
             addRow({});
         }
+
+        var categories = @json($categories);
+        var datalist = document.createElement('datalist');
+        datalist.id = 'priceCategoryOptions';
+        datalist.innerHTML = categories.map(function (category) { return '<option value="' + category.name.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">'; }).join('');
+        document.body.appendChild(datalist);
+        function syncCategory(input) {
+            var match = categories.find(function (category) { return category.name.toLowerCase() === input.value.trim().toLowerCase(); });
+            input.closest('td').querySelector('[data-field="category_id"]').value = match ? match.id : '';
+        }
+        tbody.addEventListener('input', function (event) { if (event.target.matches('.category-search')) syncCategory(event.target); });
+        tbody.addEventListener('change', function (event) { if (event.target.matches('.category-search')) syncCategory(event.target); });
+        tbody.querySelectorAll('[data-field="category_id"]').forEach(function (hidden) {
+            var match = categories.find(function (category) { return String(category.id) === String(hidden.value); });
+            if (match) hidden.closest('td').querySelector('.category-search').value = match.name;
+        });
     })();
 </script>
 

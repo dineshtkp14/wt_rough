@@ -9,4 +9,9 @@ class pricelist extends Model
 {
     use HasFactory;
     use Concerns\HasUppercaseUnit;
+
+    public function itemCategory()
+    {
+        return $this->belongsTo(ItemCategory::class, 'category_id');
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Livewire;
 
 use App\Models\pricelist;
+use App\Models\ItemCategory;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -13,6 +14,12 @@ class Pricelistliveware extends Component
     protected $paginationTheme = 'bootstrap';
    
     public $searchTerm = "";
+    public $categoryFilter = '';
+
+    public function updatedCategoryFilter()
+    {
+        $this->resetPage();
+    }
 
     
   
@@ -21,7 +28,8 @@ class Pricelistliveware extends Component
    public function render(){ 
 
 
-       $list = pricelist::orderby('id','DESC')->select('*');
+       $list = pricelist::with('itemCategory')->orderby('id','DESC')->select('*');
+       if ($this->categoryFilter !== '') $list->where('category_id', $this->categoryFilter);
         if(!empty($this->searchTerm)){
 
             $list->orWhere('id','like',"%".$this->searchTerm."%");
@@ -36,7 +44,8 @@ class Pricelistliveware extends Component
         
 
         return view('livewire.pricelistliveware', [
-            'pricelist'=>$list
+            'pricelist'=>$list,
+            'categories'=>ItemCategory::orderBy('name')->get(),
         ]);
 }
 }

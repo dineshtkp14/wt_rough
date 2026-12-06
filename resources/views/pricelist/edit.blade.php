@@ -25,8 +25,10 @@
             </div>
             <div class="col-md-6">
                     <label for="category" class="form-label">Category</label>
-                    <input type="text" class="form-control @error('category') is-invalid @enderror" name="category" id="category" value="{{ old('category',$pricelistdata->category) }}" placeholder="e.g. Electrical">
-                    @error('category')<p class="invalid-feedback">{{ $message }}</p>@enderror
+                    <input type="search" class="form-control @error('category_id') is-invalid @enderror" list="priceCategoryOptions" id="categorySearch" value="{{ old('category_id') ? optional($categories->firstWhere('id', old('category_id')))->name : ($pricelistdata->itemCategory?->name ?? $pricelistdata->category) }}" placeholder="Search category" autocomplete="off">
+                    <input type="hidden" name="category_id" id="category_id" value="{{ old('category_id', $pricelistdata->category_id) }}">
+                    <datalist id="priceCategoryOptions">@foreach($categories as $category)<option value="{{ $category->name }}">@endforeach</datalist>
+                    @error('category_id')<p class="invalid-feedback">{{ $message }}</p>@enderror
             </div>
             <div class="col-md-6">
                     <label for="unit" class="form-label">Unit</label>
@@ -127,4 +129,7 @@
     }
     @media (max-width: 700px) { .price-edit-container { padding: 0 12px; } .price-edit-fields { grid-template-columns: 1fr; padding: 18px; } .price-edit-actions { flex-direction: column-reverse; } .price-cancel-btn, .price-update-btn { text-align: center; width: 100%; } }
 </style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){const input=document.getElementById('categorySearch'),hidden=document.getElementById('category_id'),categories=@json($categories);if(!input||!hidden)return;const sync=()=>{const match=categories.find(c=>c.name.toLowerCase()===input.value.trim().toLowerCase());hidden.value=match?match.id:''};input.addEventListener('input',sync);input.addEventListener('change',sync);});
+</script>
 @stop
