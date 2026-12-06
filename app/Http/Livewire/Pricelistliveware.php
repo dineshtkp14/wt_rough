@@ -69,7 +69,7 @@ class Pricelistliveware extends Component
 
             
         }
-        $list =$list->paginate(50);
+         $list =$list->paginate(200);
         
 
         return view('livewire.pricelistliveware', [
