@@ -137,6 +137,21 @@
         </form>
     </div>
 
+    <div id="itemDeleteConfirmModal" class="item-delete-modal" hidden role="dialog" aria-modal="true" aria-labelledby="itemDeleteConfirmTitle">
+        <div class="item-delete-dialog">
+            <h3 id="itemDeleteConfirmTitle">Remove item?</h3>
+            <p id="itemDeletePrompt">Are you sure you want to remove this item?</p>
+            <div class="item-delete-actions">
+                <button type="button" class="btn btn-secondary" id="cancelItemDelete">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmItemDelete">OK</button>
+            </div>
+        </div>
+    </div>
+    <div id="itemUndoToast" class="item-undo-toast" hidden role="status">
+        <span id="itemUndoMessage">Item removed.</span>
+        <button type="button" id="undoItemDelete">Undo</button>
+    </div>
+
     <div class="modal-wrapper" id="modalWrapper" style="display: none;">
         <div class="modal-container flex-css" id="modalContainer" data-close="true">
             <div class="modal-box">
@@ -182,6 +197,7 @@
         }
     }
 
+    window.INVOICE_EDIT_MODE = true;
     window.INVOICE_EDIT_DATA = @json($editData);
 </script>
 
@@ -198,6 +214,81 @@
     .credit-bg {
         background-color: rgb(216, 18, 141) !important;
         color: white;
+    }
+
+    .item-delete-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 100000;
+        background: rgba(15, 23, 42, .55);
+        display: grid;
+        place-items: center;
+        padding: 20px;
+    }
+
+    .item-delete-modal[hidden],
+    .item-undo-toast[hidden] {
+        display: none !important;
+    }
+
+    .item-delete-dialog {
+        width: min(440px, 100%);
+        background: #fff;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 18px 50px rgba(15, 23, 42, .3);
+    }
+
+    .item-delete-dialog h3 {
+        margin: 0 0 10px;
+        color: #173b72;
+        font-weight: 800;
+    }
+
+    .item-delete-dialog p {
+        color: #475569;
+        margin: 0 0 22px;
+        line-height: 1.5;
+    }
+
+    .item-delete-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .item-undo-toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 100001;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: #173b72;
+        color: #fff;
+        border-radius: 10px;
+        padding: 12px 16px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, .25);
+        font-weight: 700;
+    }
+
+    .item-undo-toast button {
+        border: 0;
+        border-radius: 6px;
+        background: #fbbf24;
+        color: #111827;
+        padding: 6px 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    #invoiceTableBody tr.delete-pending {
+        background: #fff3cd !important;
+        outline: 3px solid #f59e0b;
+        outline-offset: -3px;
+        position: relative;
+        z-index: 2;
     }
 
     .old-price-wrapper {

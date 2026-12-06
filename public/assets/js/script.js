@@ -158,8 +158,12 @@ function itemRowLabel(row) {
 function showItemDeleteDialog(row) {
     pendingItemDeletion = { id: row.id };
     $(`#inputRow${row.id}`).addClass("delete-pending");
-    $("#itemDeleteItemName").text(itemRowLabel(row));
-    $("#itemDeleteQuantity").text(String(row.quantity || "not entered"));
+    if (window.INVOICE_EDIT_MODE && $("#itemDeletePrompt").length) {
+        $("#itemDeletePrompt").text("Are you sure you want to remove this item?");
+    } else {
+        $("#itemDeleteItemName").text(itemRowLabel(row));
+        $("#itemDeleteQuantity").text(String(row.quantity || "not entered"));
+    }
     $("#itemDeleteConfirmModal").prop("hidden", false);
     window.setTimeout(() => $("#cancelItemDelete").trigger("focus"), 0);
 }
