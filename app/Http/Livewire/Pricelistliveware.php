@@ -15,10 +15,38 @@ class Pricelistliveware extends Component
    
     public $searchTerm = "";
     public $categoryFilter = '';
+    public $uncategorizedOnly = false;
+    public $bulkCategory = '';
+    public $selectedItems = [];
 
     public function updatedCategoryFilter()
     {
         $this->resetPage();
+    }
+
+    public function updatedUncategorizedOnly()
+    {
+        $this->resetPage();
+        $this->selectedItems = [];
+    }
+
+    public function bulkAssignCategory()
+    {
+        $this->validate([
+            'bulkCategory' => 'required|integer|exists:item_categories,id',
+            'selectedItems' => 'required|array|min:1',
+            'selectedItems.*' => 'integer|exists:pricelists,id',
+        ]);
+
+        pricelist::whereIn('id', $this->selectedItems)->update([
+            'category_id' => $this->bulkCategory,
+            'category' => ItemCategory::find($this->bulkCategory)?->name,
+        ]);
+
+        $count = count($this->selectedItems);
+        $this->selectedItems = [];
+        $this->bulkCategory = '';
+        session()->flash('success', $count . ' item(s) assigned to the selected category.');
     }
 
     
@@ -30,6 +58,7 @@ class Pricelistliveware extends Component
 
        $list = pricelist::with('itemCategory')->orderby('id','DESC')->select('*');
        if ($this->categoryFilter !== '') $list->where('category_id', $this->categoryFilter);
+       if ($this->uncategorizedOnly) $list->whereNull('category_id');
         if(!empty($this->searchTerm)){
 
             $list->orWhere('id','like',"%".$this->searchTerm."%");

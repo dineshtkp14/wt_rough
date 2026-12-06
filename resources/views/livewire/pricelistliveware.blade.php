@@ -16,10 +16,18 @@
                 <a href="{{ route('pricelists.create') }}" class="price-list-add-btn"><i class="fa-solid fa-plus"></i> Add Price</a>
             </div>
         </div>
+        @if (session('success'))<div class="alert alert-success m-3 mb-0">{{ session('success') }}</div>@endif
+        <div class="d-flex align-items-center gap-2 flex-wrap p-3 border-bottom">
+            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" wire:model="uncategorizedOnly"> <span class="form-check-label fw-bold">Uncategorized only</span></label>
+            <span class="text-muted small">{{ count($selectedItems) }} selected</span>
+            <select class="form-select form-select-sm" wire:model="bulkCategory" style="max-width:240px"><option value="">Assign category...</option>@foreach($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select>
+            <button type="button" class="btn btn-primary btn-sm" wire:click="bulkAssignCategory" @disabled(!count($selectedItems))><i class="fa-solid fa-tags me-1"></i>Assign Category</button>
+        </div>
         <div class="price-list-table-wrap">
             <table class="price-list-table">
                 <thead>
                     <tr>
+                        <th><input type="checkbox" id="selectAllPriceItems" title="Select all visible items"></th>
                         <th>Id</th>
                         <th>Items Name</th>
                         <th>Category</th>
@@ -38,6 +46,7 @@
                 @if ($pricelist->count())
                                     @foreach ($pricelist as $i)
                     <tr>
+                        <td data-label="Select"><input type="checkbox" class="price-item-checkbox" value="{{ $i->id }}" wire:model="selectedItems"></td>
                         <td data-label="Id">{{$i->id}}</td>
                         <td data-label="Name">{{ $i->itemname }}</td>
                         <td data-label="Category">{{ $i->itemCategory?->name ?: ($i->category ?: '-') }}</td>
@@ -94,12 +103,15 @@
                     @endforeach
                     
                 @else
-                 <tr><td colspan="9" class="price-list-empty">No price-list records found.</td></tr>
+                 <tr><td colspan="10" class="price-list-empty">No price-list records found.</td></tr>
                     
                  @endif
                 </tbody>
             </table>
         </div>
+<script>
+document.addEventListener('change',function(event){if(event.target.id!=='selectAllPriceItems')return;document.querySelectorAll('.price-item-checkbox').forEach(function(box){if(box.checked!==event.target.checked){box.checked=event.target.checked;box.dispatchEvent(new Event('change',{bubbles:true}))}})});
+</script>
         <div class="price-list-footer text-muted">
             {{ $pricelist->links() }}
         
