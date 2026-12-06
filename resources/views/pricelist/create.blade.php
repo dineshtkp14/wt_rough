@@ -175,6 +175,10 @@
             var matches = categories.filter(function (category) { return category.name.toLowerCase().includes(query); });
             menu.innerHTML = matches.length ? matches.map(function (category) { return '<button type="button" class="category-picker-option" data-id="' + category.id + '">' + category.name + '</button>'; }).join('') : '<div class="category-picker-empty">No category found</div>';
             menu.classList.add('show');
+            var rect = input.getBoundingClientRect();
+            menu.style.left = rect.left + 'px';
+            menu.style.top = (rect.bottom + 4) + 'px';
+            menu.style.width = Math.max(rect.width, 220) + 'px';
         }
         tbody.addEventListener('focusin', function (event) { if (event.target.matches('.category-search')) showCategoryMenu(event.target); });
         tbody.addEventListener('input', function (event) { if (event.target.matches('.category-search')) { syncCategory(event.target); showCategoryMenu(event.target); } });
@@ -383,6 +387,6 @@
     }
 </style>
 <style>
-    .category-picker{position:relative}.category-picker-menu{background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 10px 22px rgba(15,23,42,.18);display:none;left:0;max-height:220px;overflow-y:auto;position:absolute;right:0;top:calc(100% + 4px);z-index:1000}.category-picker-menu.show{display:block}.category-picker-option{background:#fff;border:0;border-bottom:1px solid #eef2f7;color:#172033;display:block;padding:9px 11px;text-align:left;width:100%}.category-picker-option:hover{background:#eef4ff;color:#1d4ed8}.category-picker-empty{color:#64748b;padding:10px}
+    .category-picker{position:relative}.category-picker-menu{background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 10px 22px rgba(15,23,42,.18);display:none;max-height:220px;overflow-y:auto;position:fixed;z-index:2147483000}.category-picker-menu.show{display:block}.category-picker-option{background:#fff;border:0;border-bottom:1px solid #eef2f7;color:#172033;display:block;padding:9px 11px;text-align:left;width:100%}.category-picker-option:hover{background:#eef4ff;color:#1d4ed8}.category-picker-empty{color:#64748b;padding:10px}
 </style>
 @stop
