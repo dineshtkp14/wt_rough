@@ -25,6 +25,9 @@ let currentLink = null;
 let currentIndex = null;
 let currentID = null;
 let quickPriceListMode = false;
+let quickPriceCatalog = [];
+let quickSelectedItems = {};
+let quickCategoryFilter = "";
 
 let counter = 0;
 let percentSystemEnabled = false;
@@ -1269,6 +1272,8 @@ function selectProduct() {
         e.preventDefault();
 
         quickPriceListMode = false;
+        $("#quickPriceListControls").prop("hidden", true);
+        quickSelectedItems = {};
         $("#productPickerTitle").text("Select Items");
         $("#productPickerHint").hide();
 
@@ -1314,6 +1319,9 @@ function selectProduct() {
 
 function openQuickPriceListPicker() {
     quickPriceListMode = true;
+    quickPriceCatalog = [];
+    quickSelectedItems = {};
+    quickCategoryFilter = "";
 
     let lastRow = $("#invoiceTableBody tr[id^='inputRow']").last();
     const lastId = parseInt(lastRow.attr("id")?.replace("inputRow", "") || "", 10);
@@ -1330,22 +1338,115 @@ function openQuickPriceListPicker() {
     $(currentLink).data("query", "");
     $("#productPickerTitle").text("Quick Price List");
     $("#productPickerHint").show();
+    $("#quickPriceListControls").prop("hidden", false);
+    $("#quickCategoryFilters").empty();
+    $("#quickSelectedCount").text("0");
     $("#searchProductInput").val("");
-    $("#productResultWrapper").hide();
+    $("#productResultWrapper").show();
     $("#modalWrapper").show();
-    window.setTimeout(function () { $("#searchProductInput").trigger("focus"); }, 50);
+    window.setTimeout(function () { $("#searchProductInput").trigger("focus"); getQuickPriceCatalog(); }, 50);
 }
+
+function quickPriceSortKey(name) {
+    const text = String(name || "").toLowerCase();
+    const family = text.replace(/\b\d+(?:\.\d+)?\s*(?:mm|cm|inch|in|feet|ft|mtr|m|kg|pcs|pc|["'])?\b/gi, " ").replace(/\s+/g, " ").trim();
+    const number = parseFloat((text.match(/\d+(?:\.\d+)?/) || ["999999"])[0]);
+    return { family, number, text };
+}
+
+function renderQuickCategoryFilters() {
+    const categories = [...new Set(quickPriceCatalog.map(item => String(item.category_name || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+    $("#quickCategoryFilters").html(['<button type="button" class="quick-category-filter active" data-category="">All</button>'].concat(categories.map(category => '<button type="button" class="quick-category-filter" data-category="' + escapeHTML(category) + '">' + escapeHTML(category) + '</button>')).join(""));
+}
+
+function renderQuickPriceResults() {
+    const queryTerms = productSearchQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    const category = quickCategoryFilter.toLowerCase();
+    const filtered = quickPriceCatalog.filter(item => {
+        const name = String(item.itemsname || "").toLowerCase();
+        const itemCategory = String(item.category_name || "").toLowerCase();
+        return (!category || itemCategory === category) && queryTerms.every(term => name.includes(term));
+    }).sort((a,b) => {
+        const ca = String(a.category_name || "").localeCompare(String(b.category_name || ""));
+        if (ca) return ca;
+        const sa = quickPriceSortKey(a.itemsname), sb = quickPriceSortKey(b.itemsname);
+        return sa.family.localeCompare(sb.family) || sa.number - sb.number || sa.text.localeCompare(sb.text);
+    });
+    $("#productLoadingResultBox").addClass("d-none");
+    $("#productNotFoundResultBox").toggleClass("d-none", filtered.length > 0);
+    $("#productResultList").html(filtered.map(productResultHTML).join(""));
+    $("#productResultList .product-result-box").each(function () {
+        const data = JSON.parse(decodeURIComponent($(this).attr("data-value")));
+        if (quickSelectedItems[data.price_list_id]) $(this).addClass("quick-price-list-result-selected");
+    });
+    triggerProductResultClick();
+}
+
+function getQuickPriceCatalog() {
+    getData(PRODUCT_SEARCH_API_URL + "?name=&quantity=all&price_list_only=1", function (response) {
+        quickPriceCatalog = (response || []).filter(item => item.source_type === "price_list");
+        renderQuickCategoryFilters();
+        renderQuickPriceResults();
+    });
+}
+
+function toggleQuickSelection(data, resultElement) {
+    const key = String(data.price_list_id || data.id);
+    if (quickSelectedItems[key]) { delete quickSelectedItems[key]; $(resultElement).removeClass("quick-price-list-result-selected"); }
+    else { quickSelectedItems[key] = data; $(resultElement).addClass("quick-price-list-result-selected"); }
+    $("#quickSelectedCount").text(Object.keys(quickSelectedItems).length);
+}
+
+function addQuickSelectedItemsToInvoice() {
+    const items = Object.values(quickSelectedItems);
+    if (!items.length) { window.alert("Select at least one item first."); return; }
+    const originalMode = quickPriceListMode;
+    quickPriceListMode = false;
+    items.forEach(function (data, index) {
+        if (index > 0) appendInputRow();
+        const row = $("#invoiceTableBody tr[id^='inputRow']").last();
+        currentLink = row.find("#selectProductLink")[0];
+        currentID = parseInt($(currentLink).data("id"), 10);
+        currentIndex = salesData.findIndex(item => item.id === currentID);
+        const temp = $('<div class="product-result-box"></div>').attr("data-value", encodeURIComponent(JSON.stringify(data))).appendTo("body");
+        triggerProductResultClick();
+        temp.trigger("click").remove();
+    });
+    quickSelectedItems = {};
+    quickPriceCatalog = [];
+    $("#quickPriceListControls").prop("hidden", true);
+    $("#modalWrapper").hide();
+    quickPriceListMode = originalMode;
+    renderInvoiceRowsPage();
+    getFinalCalculations();
+}
+
+$(document).on("click.quickCategory", ".quick-category-filter", function () {
+    quickCategoryFilter = String($(this).data("category") || "");
+    $(".quick-category-filter").removeClass("active");
+    $(this).addClass("active");
+    renderQuickPriceResults();
+});
+$(document).on("click.quickSelected", "#addQuickSelectedItems", addQuickSelectedItemsToInvoice);
 
 let productSearchTimer = null;
 $("#searchProductInput").on("keyup", function (e) {
     const target = e.target;
     productSearchQuery = target.value.trim();
     $(currentLink).data("query", productSearchQuery);
+    if (quickPriceListMode) {
+        renderQuickPriceResults();
+        return;
+    }
     clearTimeout(productSearchTimer);
     productSearchTimer = setTimeout(getProductData, 180);
 });
 
 function getProductData() {
+    if (quickPriceListMode) {
+        renderQuickPriceResults();
+        return;
+    }
     if (productSearchQuery.trim() === "") {
         $("#productResultWrapper").slideUp();
     } else {
@@ -1394,6 +1495,10 @@ function triggerProductResultClick() {
         .off()
         .on("click", function () {
             const data = JSON.parse(decodeURIComponent($(this).attr("data-value")));
+            if (quickPriceListMode) {
+                toggleQuickSelection(data, this);
+                return;
+            }
             const isPriceList = data.source_type === "price_list";
 
             $(currentLink).data("query", data.itemsname);
@@ -1523,6 +1628,8 @@ $("#modalContainer").on("click", function (e) {
             $("#productPickerTitle").text("Select Items");
             $("#productPickerHint").hide();
             quickPriceListMode = false;
+            $("#quickPriceListControls").prop("hidden", true);
+            quickSelectedItems = {};
         }
     }
 });

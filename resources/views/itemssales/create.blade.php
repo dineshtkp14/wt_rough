@@ -406,6 +406,10 @@
                         <h1 id="productPickerTitle">Select Items</h1>
                         <small id="productPickerHint" style="display:none;">Choose an item, enter quantity, then press Enter for the next item.</small>
                     </div>
+                    <div id="quickPriceListControls" class="quick-price-list-controls" hidden>
+                        <div id="quickCategoryFilters" class="quick-category-filters"></div>
+                        <div class="quick-selection-bar"><span><strong id="quickSelectedCount">0</strong> selected</span><button type="button" id="addQuickSelectedItems" class="btn btn-success btn-sm">Add Selected Items</button></div>
+                    </div>
                     <div class="search-box">
                         <input type="text" class="search-input" placeholder="Search Items" id="searchProductInput" autocomplete="off">
                         <i class="fas fa-search search-icon modal-search-icon"> </i>
@@ -698,6 +702,7 @@ $(document).ready(function () {
     </script>
     
     <style>
+        .quick-price-list-controls{margin:0 0 12px}.quick-category-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}.quick-category-filter{background:#fff;border:1px solid #cbd5e1;border-radius:999px;color:#475569;font-size:12px;font-weight:800;padding:6px 10px}.quick-category-filter.active,.quick-category-filter:hover{background:#2563eb;border-color:#2563eb;color:#fff}.quick-selection-bar{align-items:center;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;color:#173b72;display:flex;justify-content:space-between;padding:7px 10px}.quick-selection-bar button{font-weight:800}.quick-price-list-controls[hidden]{display:none!important}.quick-price-list-result-selected{background:#dcfce7!important;outline:2px solid #16a34a;outline-offset:-2px}
         .select-background {
             background-color: white;
             font-size: 18px;
