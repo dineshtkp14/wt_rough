@@ -23,6 +23,7 @@
         <form class="row gx-5 gy-3" action="{{ route('cninvoice.update', $invoice->id) }}" method="post">
             @csrf  
             @method('put')
+            <input type="hidden" name="redirect_to" value="{{ request('redirect_to', '') }}">
 
             <!-- ... existing form fields ... -->
 

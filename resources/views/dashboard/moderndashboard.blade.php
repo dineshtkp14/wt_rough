@@ -1982,6 +1982,10 @@
                                 <td><span class="badge badge-primary">Credit Note</span></td>
                                 @if ($canDeleteRecentInvoices)
                                     <td>
+                                        <a href="{{ route('cninvoice.edit', ['cninvoice' => $note['credit_note_id'], 'redirect_to' => 'modern.dashboard']) }}" class="btn-edit-invoice">
+                                            <i class="fas fa-pen"></i>
+                                            Edit
+                                        </a>
                                         <form action="{{ route('creditnotescustomers.deletebillno') }}" method="POST" class="delete-invoice-form">
                                             @csrf
                                             @method('DELETE')

@@ -146,6 +146,10 @@ public function update($id, Request $req)
 
             $invoice->save();
 
+            if ($req->input('redirect_to') === 'modern.dashboard') {
+                return redirect()->route('modern.dashboard')->with('success', 'Credit note updated successfully.');
+            }
+
             return redirect()->route('cninvoice.index')->with('success', 'Updated Successfully!');
         } else {
             return redirect()->route('cninvoice.edit', $id)->withErrors($validator)->withInput();

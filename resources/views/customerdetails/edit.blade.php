@@ -13,10 +13,15 @@
         @endif
     </div>
 
+    <div class="payment-page-actions">
+        <a href="{{ route('cashreceipt.search') }}" class="btn btn-primary"><i class="fas fa-search"></i> Search Cash Receipt</a>
+        <a href="{{ route('customerinfos.create') }}" class="btn btn-success"><i class="fas fa-user-plus"></i> Add New Customer</a>
+    </div>
+
     <!-- Fetch data of the item being edited and populate form fields -->
     <div class="container">
         @if ($payment)
-        <h4>Edit Cash Receipt No: {{$payment->display_receipt_no}}</h4>
+        <h4 class="payment-receipt-title">Edit Cash Receipt No: {{$payment->display_receipt_no}}</h4>
         <form class="row gx-5 gy-3" action="{{ route('cpayments.update', $payment->id) }}" method="post">
         @method('PUT')
         @else
@@ -27,7 +32,7 @@
             <input type="hidden" id="customerIdInput" name="customerid" value="{{ old('customerid', $payment ? $payment->customerid : '') }}">
             <input type="hidden" name="redirect_to" value="{{ old('redirect_to', request('redirect_to', '')) }}">
 
-            <div class="py-4 d-flex justify-content-between align-items-center payment-search-row">
+            <div class="py-4 d-flex justify-content-between align-items-center payment-search-row has-prefilled-customer">
                 <div style="width:340px"><div class="search-box"><input type="text" class="search-input" placeholder="Search Customer" id="searchCustomerInput" value="{{ $customer?->name }}" autocomplete="off"><i class="fas fa-search search-icon"></i><div class="result-wrapper" id="customerResultWrapper" style="display:none"><div id="customerResultList"></div></div></div></div>
                 <strong class="customer-summary-slot">{{ $customer?->name ?? 'Customer not found' }}</strong>
                 <div style="width:250px"><div class="input-group mb-1"><span class="input-group-text">Date: <span style="color:red">*</span></span><input type="date" class="form-control @error('date') is-invalid @enderror" id="salesDate" value="{{ old('date', $payment->date) }}" name="date"></div></div>
@@ -110,10 +115,17 @@ document.addEventListener('DOMContentLoaded', function () {
 <style>
     .main-content:has(form[action*="cpayments"]){background:#eef4fb;min-height:calc(100vh - 70px);padding-bottom:50px}
     .main-content:has(form[action*="cpayments"])>.container{max-width:none!important;width:100%!important;padding-left:24px!important;padding-right:24px!important}
+    .payment-page-actions{display:flex;justify-content:flex-end;gap:58px;margin:20px 5% 0 0}
+    .payment-page-actions .btn{align-items:center;border:0;border-radius:10px;display:inline-flex;font-size:16px;font-weight:900;gap:8px;min-height:46px;padding:0 18px;box-shadow:0 8px 18px rgba(37,99,235,.18)}
+    .payment-page-actions .btn-success{background:#198754}
+    .payment-receipt-title{color:#173b72;font-size:27px;font-weight:900;margin:22px 0 12px!important}
     form[action*="cpayments"]{max-width:none;width:100%;margin:28px 0 0!important;padding:28px 32px!important;background:#fff;border:1px solid #dce6f2;border-radius:18px;box-shadow:0 12px 32px rgba(23,59,114,.10)!important;align-items:stretch!important}
     form[action*="cpayments"] .payment-search-row{padding:0 0 24px!important;margin-bottom:8px;border-bottom:1px solid #e4ebf4}
     form[action*="cpayments"] .search-input{height:46px!important;border:1px solid #c9d7e8!important;border-radius:10px!important;padding-left:42px!important}
     form[action*="cpayments"] .search-icon{top:14px!important}
+    form[action*="cpayments"] .has-prefilled-customer .search-input,
+    form[action*="cpayments"] .has-prefilled-customer .search-icon{display:none}
+    form[action*="cpayments"] .customer-summary-slot{background:#173b72;border-radius:8px;color:#fff;font-size:16px;font-weight:900;padding:10px 14px}
     form[action*="cpayments"] .input-group-text{background:#f8fbff!important;border-color:#c9d7e8!important;color:#526987;font-weight:700}
     form[action*="cpayments"]>.col-md-3,form[action*="cpayments"]>.col-md-4,form[action*="cpayments"]>.col-md-6,form[action*="cpayments"]>.col-md-12{padding:14px 16px;border:1px solid #e2eaf4;border-radius:12px;background:#f8fbff}
     form[action*="cpayments"] .form-check-input{accent-color:#2563eb}
