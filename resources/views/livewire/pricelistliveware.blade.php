@@ -12,6 +12,7 @@
                     <input type="text" class="price-list-search" placeholder="Search item name or ID" wire:model="searchTerm">
                 </div>
                 <select class="form-select" wire:model="categoryFilter" style="min-width:190px"><option value="">All Categories</option>@foreach($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select>
+                <button type="button" class="btn btn-outline-secondary" wire:click="clearFilters"><i class="fa-solid fa-rotate-left me-1"></i>Show All</button>
                 <a href="{{ route('item-categories.index') }}" class="price-list-add-btn"><i class="fa-solid fa-folder-plus"></i> Add Category</a>
                 <a href="{{ route('pricelists.create') }}" class="price-list-add-btn"><i class="fa-solid fa-plus"></i> Add Price</a>
             </div>

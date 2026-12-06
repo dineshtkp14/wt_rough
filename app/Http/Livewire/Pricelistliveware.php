@@ -24,6 +24,21 @@ class Pricelistliveware extends Component
         $this->resetPage();
     }
 
+    public function updatedSearchTerm()
+    {
+        $this->resetPage();
+    }
+
+    public function clearFilters()
+    {
+        $this->searchTerm = '';
+        $this->categoryFilter = '';
+        $this->uncategorizedOnly = false;
+        $this->selectedItems = [];
+        $this->bulkCategory = '';
+        $this->resetPage();
+    }
+
     public function updatedUncategorizedOnly()
     {
         $this->resetPage();
@@ -61,10 +76,12 @@ class Pricelistliveware extends Component
        if ($this->uncategorizedOnly) $list->whereNull('category_id');
         if(!empty($this->searchTerm)){
 
-            $list->orWhere('id','like',"%".$this->searchTerm."%");
-            $list->where(function ($query) {
-                $query->where('itemname','like',"%".$this->searchTerm."%")
-                    ->orWhere('category','like',"%".$this->searchTerm."%");
+            $term = '%' . trim($this->searchTerm) . '%';
+            $list->where(function ($query) use ($term) {
+                $query->where('id', 'like', $term)
+                    ->orWhere('itemname', 'like', $term)
+                    ->orWhere('category', 'like', $term)
+                    ->orWhereHas('itemCategory', fn ($category) => $category->where('name', 'like', $term));
             });
 
             
