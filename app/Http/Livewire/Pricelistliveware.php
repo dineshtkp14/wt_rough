@@ -6,6 +6,7 @@ use App\Models\pricelist;
 use App\Models\ItemCategory;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class Pricelistliveware extends Component
 {
@@ -64,6 +65,79 @@ class Pricelistliveware extends Component
         session()->flash('success', $count . ' item(s) assigned to the selected category.');
     }
 
+    private function smartNormalize($value): string
+    {
+        $text = mb_strtolower((string) $value, 'UTF-8');
+        $text = str_replace(['½', '⅓', '⅔', '¼', '¾', '⅛', '⅜', '⅝', '⅞'], ['.5', '.333', '.667', '.25', '.75', '.125', '.375', '.625', '.875'], $text);
+        $text = preg_replace_callback('/(\d+)\s+(\d+)\s*\/\s*(\d+)/', fn ($m) => (string) ((float) $m[1] + ((float) $m[2] / (float) $m[3])), $text);
+        $text = preg_replace_callback('/(\d+)\s*\/\s*(\d+)/', fn ($m) => (string) ((float) $m[1] / (float) $m[2]), $text);
+        $text = preg_replace('/[“”″]/u', '"', $text);
+        $text = preg_replace('/\b(inches|inch|in)\b/u', ' ', $text);
+        $text = str_replace(['"', "'"], ' ', $text);
+        $text = preg_replace('/[^a-z0-9.]+/', ' ', $text);
+
+        return trim(preg_replace('/\s+/', ' ', $text));
+    }
+
+    private function smartSearchScore(string $itemName, string $query): int
+    {
+        $name = $this->smartNormalize($itemName);
+        $normalizedQuery = $this->smartNormalize($query);
+        $terms = array_values(array_filter(explode(' ', $normalizedQuery)));
+        if (!$terms) return 0;
+
+        $tokens = explode(' ', $name);
+        $queryCounts = array_count_values($terms);
+        $nameCounts = array_count_values($tokens);
+        $exactNameAndSize = count($terms) === count($tokens);
+        foreach ($queryCounts as $term => $count) {
+            if (($nameCounts[$term] ?? 0) < $count) {
+                $exactNameAndSize = false;
+                break;
+            }
+        }
+
+        $compactName = str_replace(' ', '', $name);
+        $compactQuery = str_replace(' ', '', $normalizedQuery);
+        $score = $exactNameAndSize ? 10000 : (str_contains($compactName, $compactQuery) ? 4000 : 0);
+        $exactMatches = 0;
+
+        foreach ($terms as $term) {
+            $numeric = (bool) preg_match('/^\d+(?:\.\d+)?$/', $term);
+            $best = -1;
+
+            foreach ($tokens as $token) {
+                if ($token === $term) {
+                    $best = max($best, $numeric ? 1000 : 700);
+                    $exactMatches++;
+                } elseif (str_starts_with($token, $term) || str_contains($token, $term)) {
+                    $best = max($best, 450);
+                } elseif (!$numeric && strlen($term) >= 3 && levenshtein($token, $term) <= max(1, (int) floor(strlen($term) / 4))) {
+                    $best = max($best, 250);
+                }
+            }
+
+            if ($best < 0) return -1;
+            $score += $best;
+        }
+
+        if (!$exactNameAndSize && $exactMatches === count($terms)) {
+            $score -= max(0, count($tokens) - count($terms)) * 120;
+        }
+
+        return $score;
+    }
+
+    private function smartSortKey(string $itemName): array
+    {
+        $text = $this->smartNormalize($itemName);
+        $family = trim(preg_replace('/\b\d+(?:\.\d+)?\b/', ' ', $text));
+        $family = trim(preg_replace('/\s+/', ' ', $family));
+        preg_match('/\d+(?:\.\d+)?/', $text, $number);
+
+        return [$family, isset($number[0]) ? (float) $number[0] : 999999, $text];
+    }
+
     
   
 
@@ -95,22 +169,40 @@ class Pricelistliveware extends Component
            });
        }
         $search = trim((string) $this->searchTerm);
-        if ($search !== '') {
-            $tokens = preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY);
+        $items = $list->get();
+        $ranked = $items->map(function ($item) use ($search) {
+            $score = $search === '' ? 0 : $this->smartSearchScore($item->itemname, $search);
 
-            foreach ($tokens as $token) {
-                $term = '%' . $token . '%';
-                $list->where(function ($query) use ($term) {
-                    $query->where('id', 'like', $term)
-                        ->orWhere('itemname', 'like', $term)
-                        ->orWhere('category', 'like', $term)
-                        ->orWhere('unit', 'like', $term)
-                        ->orWhere('note', 'like', $term)
-                        ->orWhereHas('itemCategory', fn ($category) => $category->where('name', 'like', $term));
-                });
+            if ($search !== '' && $score < 0) {
+                $fallback = $this->smartNormalize($item->id . ' ' . $item->note . ' ' . $item->unit);
+                $normalizedQuery = $this->smartNormalize($search);
+                $fallbackTerms = array_values(array_filter(explode(' ', $normalizedQuery)));
+                $fallbackMatches = $fallback !== '' && collect($fallbackTerms)->every(fn ($term) => str_contains($fallback, $term));
+                $score = $fallbackMatches ? 1800 : -1;
             }
-        }
-         $list =$list->paginate(200);
+
+            return ['item' => $item, 'score' => $score];
+        })->filter(fn ($result) => $result['score'] >= 0)->sort(function ($left, $right) use ($search) {
+            if ($search !== '' && $left['score'] !== $right['score']) {
+                return $right['score'] <=> $left['score'];
+            }
+
+            [$leftFamily, $leftNumber, $leftText] = $this->smartSortKey($left['item']->itemname);
+            [$rightFamily, $rightNumber, $rightText] = $this->smartSortKey($right['item']->itemname);
+
+            return [$leftFamily, $leftNumber, $leftText, $right['item']->id]
+                <=> [$rightFamily, $rightNumber, $rightText, $left['item']->id];
+        })->values();
+
+        $perPage = 200;
+        $currentPage = $this->page;
+        $list = new LengthAwarePaginator(
+            $ranked->forPage($currentPage, $perPage)->pluck('item')->values(),
+            $ranked->count(),
+            $perPage,
+            $currentPage,
+            ['path' => request()->url(), 'pageName' => 'page']
+        );
         
 
         return view('livewire.pricelistliveware', [
