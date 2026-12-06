@@ -51,7 +51,7 @@ class ItemsSearchAPI extends Controller
             $items = collect();
         }
 
-        $priceListByName = pricelist::query()
+        $priceListByName = pricelist::query()->with('itemCategory')
             ->whereIn('itemname', $items->pluck('itemsname')->filter()->unique()->values())
             ->latest('id')
             ->get()
@@ -65,11 +65,13 @@ class ItemsSearchAPI extends Controller
             $item->list_price = $priceList ? (float) $priceList->saleprice : null;
             $item->price_list_saleprice = $priceList ? (float) $priceList->saleprice : null;
             $item->price_list_wholesaleprice = $priceList ? (float) $priceList->wholesaleprice : null;
+            $item->category_id = $priceList?->category_id;
+            $item->category_name = $priceList?->itemCategory?->name ?? $priceList?->category;
 
             return $item;
         });
 
-        $priceListItems = pricelist::query()
+        $priceListItems = pricelist::query()->with('itemCategory')
             ->where(function ($query) use ($terms) {
                 foreach ($terms as $term) {
                     $query->whereRaw('LOWER(itemname) LIKE ?', ['%' . $term . '%']);
@@ -90,6 +92,8 @@ class ItemsSearchAPI extends Controller
                     'list_price' => (float) $priceList->saleprice,
                     'price_list_saleprice' => (float) $priceList->saleprice,
                     'price_list_wholesaleprice' => (float) $priceList->wholesaleprice,
+                    'category_id' => $priceList->category_id,
+                    'category_name' => $priceList->itemCategory?->name ?? $priceList->category,
                     'note' => $priceList->note,
                 ];
             })

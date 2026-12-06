@@ -1040,6 +1040,39 @@ $(document)
     });
 
 $(document)
+    .off("click.categoryDiscount")
+    .on("click.categoryDiscount", "#applyCategoryDiscountBtn", function () {
+        if (!percentSystemEnabled) setPercentSystemState(true);
+        syncAllRowsFromDom();
+        const groups = {};
+        salesData.forEach(function (row) {
+            const category = String(row.category_name || "").trim();
+            if (category) groups[category] = true;
+        });
+        const categories = Object.keys(groups);
+        if (!categories.length) {
+            window.alert("Select Price List items with categories first.");
+            return;
+        }
+        categories.forEach(function (category) {
+            const existing = salesData.find(row => String(row.category_name || "").trim() === category);
+            const rawValue = window.prompt("Discount percentage for " + category + " (0-100):", String(existing?.discount_percent || "0"));
+            if (rawValue === null) return;
+            const discount = parseFloat(rawValue.trim());
+            if (!Number.isFinite(discount) || discount < 0 || discount > 100) {
+                window.alert("Please enter a discount between 0 and 100% for " + category + ".");
+                return;
+            }
+            const value = discount.toFixed(2).replace(/\.00$/, "");
+            salesData.forEach(function (row) {
+                if (String(row.category_name || "").trim() !== category) return;
+                const input = $(`#inputRow${row.id} #discountPercentInput`);
+                input.val(value).trigger("input");
+            });
+        });
+    });
+
+$(document)
     .off("click.rowDiscountReset")
     .on("click.rowDiscountReset", ".row-discount-reset-btn", function () {
         $(this).closest(".discount-percent-cell").find("#discountPercentInput")
@@ -1354,6 +1387,8 @@ function triggerProductResultClick() {
                 ? `${data.list_price}`
                 : "";
             salesData[currentIndex]["list_price"] = listPrice;
+            salesData[currentIndex]["category_id"] = data.category_id || "";
+            salesData[currentIndex]["category_name"] = data.category_name || "";
             $(`#inputRow${currentID} #listPriceInput`).val(listPrice);
 
             const sellingPrice = percentSystemEnabled && listPrice !== ""

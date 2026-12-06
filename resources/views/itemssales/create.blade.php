@@ -172,6 +172,7 @@
                                     <div class="discount-header-control">
                                         <span>Discount %</span>
                                         <button type="button" class="default-discount-btn" id="applyBulkDiscountBtn" title="Set discount for all rows">Set %</button>
+                                        <button type="button" class="category-discount-btn" id="applyCategoryDiscountBtn" title="Set different discounts by category">Category %</button>
                                     </div>
                                 </th>
                                 <th>Price</th>
@@ -274,6 +275,7 @@
             <button type="button" id="undoItemDelete">Undo</button>
         </div>
         <style>
+            .category-discount-btn{background:#7c3aed;border:0;border-radius:6px;color:#fff;font-size:11px;font-weight:800;padding:4px 7px;white-space:nowrap}.category-discount-btn:hover{background:#6d28d9}
             .item-delete-modal{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:20px}
             .item-delete-modal[hidden],.item-undo-toast[hidden]{display:none!important}
             .item-delete-dialog{width:min(440px,100%);background:#fff;border-radius:14px;padding:24px;box-shadow:0 18px 50px rgba(15,23,42,.3)}
