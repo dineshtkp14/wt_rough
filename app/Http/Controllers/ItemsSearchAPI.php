@@ -79,7 +79,7 @@ class ItemsSearchAPI extends Controller
             })
             ->latest('id')
             ->get()
-            ->unique('itemname')
+            ->unique(fn ($priceList) => strtolower(trim($priceList->itemname)) . '|' . ($priceList->category_id ?? 0) . '|' . strtolower(trim((string) $priceList->unit)))
             ->map(function ($priceList) {
                 return [
                     'id' => 'price-list-'.$priceList->id,

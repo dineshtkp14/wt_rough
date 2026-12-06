@@ -1348,10 +1348,55 @@ function openQuickPriceListPicker() {
 }
 
 function quickPriceSortKey(name) {
-    const text = String(name || "").toLowerCase();
-    const family = text.replace(/\b\d+(?:\.\d+)?\s*(?:mm|cm|inch|in|feet|ft|mtr|m|kg|pcs|pc|["'])?\b/gi, " ").replace(/\s+/g, " ").trim();
+    const text = smartNormalize(name);
+    const family = text.replace(/\b\d+(?:\.\d+)?\b/g, " ").replace(/\s+/g, " ").trim();
     const number = parseFloat((text.match(/\d+(?:\.\d+)?/) || ["999999"])[0]);
     return { family, number, text };
+}
+
+function smartNormalize(value) {
+    let text = String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+    const unicodeFractions = { "½": ".5", "⅓": ".333", "⅔": ".667", "¼": ".25", "¾": ".75", "⅛": ".125", "⅜": ".375", "⅝": ".625", "⅞": ".875" };
+    Object.keys(unicodeFractions).forEach(fraction => { text = text.replaceAll(fraction, unicodeFractions[fraction]); });
+    text = text.replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g, (_, whole, numerator, denominator) => String(Number(whole) + Number(numerator) / Number(denominator)));
+    text = text.replace(/(\d+)\s*\/\s*(\d+)/g, (_, numerator, denominator) => String(Number(numerator) / Number(denominator)));
+    text = text.replace(/[“”″]/g, '"').replace(/[‘’′]/g, "'").replace(/[×x]/g, " x ");
+    text = text.replace(/\b(inches|inch|in)\b/g, " ").replace(/["']/g, " ");
+    return text.replace(/[^a-z0-9.]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function smartLevenshtein(left, right) {
+    const row = Array.from({ length: right.length + 1 }, (_, index) => index);
+    for (let i = 1; i <= left.length; i++) {
+        let previous = row[0];
+        row[0] = i;
+        for (let j = 1; j <= right.length; j++) {
+            const current = row[j];
+            row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (left[i - 1] === right[j - 1] ? 0 : 1));
+            previous = current;
+        }
+    }
+    return row[right.length];
+}
+
+function smartSearchScore(item, query) {
+    const name = smartNormalize(item.itemsname);
+    const terms = smartNormalize(query).split(" ").filter(Boolean);
+    if (!terms.length) return 0;
+    const tokens = name.split(" ");
+    let score = name === smartNormalize(query) ? 10000 : (name.includes(smartNormalize(query)) ? 5000 : 0);
+    for (const term of terms) {
+        const numeric = /^\d+(?:\.\d+)?$/.test(term);
+        let best = -1;
+        tokens.forEach(token => {
+            if (token === term) best = Math.max(best, numeric ? 1000 : 700);
+            else if (token.startsWith(term) || token.includes(term)) best = Math.max(best, 450);
+            else if (!numeric && term.length >= 3 && smartLevenshtein(token, term) <= Math.max(1, Math.floor(term.length / 4))) best = Math.max(best, 250);
+        });
+        if (best < 0) return -1;
+        score += best;
+    }
+    return score;
 }
 
 function renderQuickCategoryFilters() {
@@ -1360,18 +1405,18 @@ function renderQuickCategoryFilters() {
 }
 
 function renderQuickPriceResults() {
-    const queryTerms = productSearchQuery.toLowerCase().split(/\s+/).filter(Boolean);
-    const category = quickCategoryFilter.toLowerCase();
-    const filtered = quickPriceCatalog.filter(item => {
-        const name = String(item.itemsname || "").toLowerCase();
-        const itemCategory = String(item.category_name || "").toLowerCase();
-        return (!category || itemCategory === category) && queryTerms.every(term => name.includes(term));
-    }).sort((a,b) => {
-        const ca = String(a.category_name || "").localeCompare(String(b.category_name || ""));
+    const category = smartNormalize(quickCategoryFilter);
+    const filtered = quickPriceCatalog.map(item => {
+        const itemCategory = smartNormalize(item.category_name);
+        const score = smartSearchScore(item, productSearchQuery);
+        return { item, score, itemCategory };
+    }).filter(result => (!category || result.itemCategory === category) && result.score >= 0).sort((a,b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        const ca = String(a.item.category_name || "").localeCompare(String(b.item.category_name || ""));
         if (ca) return ca;
-        const sa = quickPriceSortKey(a.itemsname), sb = quickPriceSortKey(b.itemsname);
+        const sa = quickPriceSortKey(a.item.itemsname), sb = quickPriceSortKey(b.item.itemsname);
         return sa.family.localeCompare(sb.family) || sa.number - sb.number || sa.text.localeCompare(sb.text);
-    });
+    }).map(result => result.item);
     $("#productLoadingResultBox").addClass("d-none");
     $("#productNotFoundResultBox").toggleClass("d-none", filtered.length > 0);
     $("#productResultList").html(filtered.map(productResultHTML).join(""));
