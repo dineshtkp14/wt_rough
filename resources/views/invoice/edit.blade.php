@@ -77,7 +77,7 @@
                             <th>Item</th>
                             <th class="unstockedth">Unstocked Item</th>
                             <th>Quantity</th>
-                            <th>Unit (PCS/KG/FEET/MTR)</th>
+                            <th>UNIT</th>
                             <th class="percent-system-col">MRP</th>
                             <th class="percent-system-col">Discount %</th>
                             <th>Price</th>
@@ -379,6 +379,81 @@
 
     .invoice-create-page:not(.percent-system-on) .percent-system-col {
         display: none !important;
+    }
+
+    /* Keep the edit table synchronized with the already-designed create table. */
+    .invoice-create-page .invoicetable {
+        display: table !important;
+        min-width: 1360px;
+        table-layout: auto;
+        width: 100%;
+    }
+
+    .invoice-create-page .invoicetable tbody,
+    .invoice-create-page .invoicetable tbody tr {
+        display: table-row-group;
+        width: auto;
+    }
+
+    .invoice-create-page .invoicetable tbody tr { display: table-row; }
+    .invoice-create-page .invoicetable th,
+    .invoice-create-page .invoicetable td { padding: 4px 8px; vertical-align: middle; }
+    .invoice-create-page .invoicetable th { font-size: 13px; line-height: 1.1; white-space: nowrap; }
+
+    .invoice-create-page .invoicetable th:nth-child(1),
+    .invoice-create-page .invoicetable td:nth-child(1) { text-align: center; width: 42px; }
+    .invoice-create-page .invoicetable th:nth-child(2),
+    .invoice-create-page .invoicetable td:nth-child(2) { text-align: center; width: 56px; }
+    .invoice-create-page .invoicetable th:nth-child(3),
+    .invoice-create-page .invoicetable td:nth-child(3) { width: 95px; }
+    .invoice-create-page .invoicetable th:nth-child(4),
+    .invoice-create-page .invoicetable td:nth-child(4) { width: 32% !important; }
+    .invoice-create-page .invoicetable th:nth-child(5),
+    .invoice-create-page .invoicetable td:nth-child(5) { min-width: 136px !important; width: 136px !important; }
+    .invoice-create-page .invoicetable th:nth-child(6),
+    .invoice-create-page .invoicetable td:nth-child(6) { min-width: 104px !important; width: 104px !important; }
+    .invoice-create-page .invoicetable th:nth-child(7),
+    .invoice-create-page .invoicetable td:nth-child(7) { min-width: 166px !important; width: 166px !important; }
+    .invoice-create-page .invoicetable th:nth-child(8),
+    .invoice-create-page .invoicetable td:nth-child(8) { min-width: 136px; width: 136px; }
+    .invoice-create-page .invoicetable th:nth-child(9),
+    .invoice-create-page .invoicetable td:nth-child(9) { min-width: 176px !important; width: 176px !important; }
+    .invoice-create-page .invoicetable th:nth-child(10),
+    .invoice-create-page .invoicetable td:nth-child(10) { min-width: 180px; width: 180px; }
+
+    .invoice-create-page .invoicetable .form-control,
+    .invoice-create-page .invoicetable .form-select {
+        min-height: 34px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        padding-bottom: 4px;
+        padding-top: 4px;
+    }
+
+    .invoice-create-page .invoicetable #unitInput {
+        min-width: 0;
+        overflow: visible;
+        padding-left: 5px;
+        padding-right: 17px;
+        text-overflow: clip;
+        white-space: nowrap;
+        width: 100%;
+    }
+
+    .invoice-create-page .invoicetable #priceInput,
+    .invoice-create-page .invoicetable #subTotalInput { min-width: 0; width: 100%; }
+    .invoice-create-page .invoicetable .input-group { flex-wrap: nowrap; min-width: 0; }
+    .invoice-create-page .invoicetable .input-group-text { flex: 0 0 auto; padding: 4px 8px; }
+    .invoice-create-page .invoicetable .btn { min-height: 32px; min-width: 32px; padding: 4px 8px; }
+    .invoice-create-page .unstocked-cell #unstockedInput {
+        display: block;
+        height: 50px !important;
+        line-height: 1.2 !important;
+        min-height: 50px !important;
+        overflow-wrap: anywhere !important;
+        resize: vertical;
+        white-space: pre-wrap !important;
     }
 </style>
 @stop

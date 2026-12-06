@@ -462,8 +462,8 @@
         .btn-edit-invoice {
             border: 0;
             border-radius: 6px;
-            background: #dbeafe;
-            color: #1d4ed8;
+            background: #2563eb;
+            color: #ffffff !important;
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
@@ -476,9 +476,19 @@
         }
 
         .btn-edit-invoice:hover {
-            background: #2563eb;
-            color: #ffffff;
+            background: #1d4ed8;
+            color: #ffffff !important;
             transform: translateY(-1px);
+        }
+
+        .table-modern tr.today-row .btn-edit-invoice {
+            background: #1d4ed8;
+            color: #ffffff !important;
+        }
+
+        .table-modern tr.today-row .btn-edit-invoice:hover {
+            background: #1e40af;
+            color: #ffffff !important;
         }
 
         /* Badges - IMPROVED CONTRAST */
