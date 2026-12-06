@@ -369,9 +369,16 @@ public function update(Request $req, $id)
     $cl->cheque_exchange_date = $chequeExchangeDate;
     $cl->added_by = session('user_email');
     $cl->save();
-    dd("success");
 
-    return redirect()->route('cashreceipt.search', ['receiptno' => $id])->with('success', 'Invoice Updated Successfully !!');
+    $redirectRoute = $req->input('redirect_to') === 'modern.dashboard'
+        ? 'modern.dashboard'
+        : 'cashreceipt.search';
+
+    if ($redirectRoute === 'modern.dashboard') {
+        return redirect()->route($redirectRoute)->with('success', 'Payment updated successfully.');
+    }
+
+    return redirect()->route($redirectRoute, ['receiptno' => $id])->with('success', 'Invoice Updated Successfully !!');
 }
 
     public function destroy($id, Request $req)

@@ -459,6 +459,28 @@
             transform: translateY(-1px);
         }
 
+        .btn-edit-invoice {
+            border: 0;
+            border-radius: 6px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.45rem 0.65rem;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s, transform 0.2s;
+        }
+
+        .btn-edit-invoice:hover {
+            background: #2563eb;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
         /* Badges - IMPROVED CONTRAST */
         .badge {
             font-size: 0.75rem;
@@ -1815,6 +1837,10 @@
                                 </td>
                                 @if ($canDeleteRecentInvoices)
                                     <td>
+                                        <a href="{{ route('invoice.edit', ['invoice' => $inv['invoice_id'], 'redirect_to' => 'modern.dashboard']) }}" class="btn-edit-invoice">
+                                            <i class="fas fa-pen"></i>
+                                            Edit
+                                        </a>
                                         <form action="{{ route('customer.deletebillno') }}" method="POST" class="delete-invoice-form">
                                             @csrf
                                             @method('DELETE')
@@ -1886,6 +1912,10 @@
                                 <td>Rs {{ number_format($pay['amount'], 2) }}</td>
                                 @if ($canDeleteRecentInvoices)
                                     <td>
+                                        <a href="{{ route('cpayments.edit', ['cpayments' => $pay['payment_id'], 'redirect_to' => 'modern.dashboard']) }}" class="btn-edit-invoice">
+                                            <i class="fas fa-pen"></i>
+                                            Edit
+                                        </a>
                                         <form action="{{ route('cpayments.destroy', $pay['payment_id']) }}" method="POST" class="delete-invoice-form">
                                             @csrf
                                             @method('DELETE')

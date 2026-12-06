@@ -24,6 +24,8 @@
         <form class="row gx-5 gy-3" action="{{ route('cpayments.store') }}" method="post">
         @endif
             @csrf
+            <input type="hidden" name="customerid" value="{{ old('customerid', $payment ? $payment->customerid : '') }}">
+            <input type="hidden" name="redirect_to" value="{{ old('redirect_to', request('redirect_to', '')) }}">
 
             <!-- Existing Form Fields -->
             <div class="py-4 d-flex justify-content-between align-items-center">

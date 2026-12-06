@@ -297,6 +297,11 @@ public function update($id, Request $req)
                 return $invoice;
             });
 
+            if ($req->input('redirect_to') === 'modern.dashboard') {
+                return redirect()->route('modern.dashboard')
+                    ->with('success', 'Invoice updated successfully.');
+            }
+
             return redirect()->route('onlyviewbillafterbill', ['invoiceid' => $invoice->id])
                 ->with('success', 'Invoice Updated Successfully!');
         } else {

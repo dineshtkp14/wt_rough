@@ -21,6 +21,7 @@
         <form action="{{ route('invoice.update', $invoice->id) }}" method="post">
             @csrf
             @method('put')
+            <input type="hidden" name="redirect_to" value="{{ request('redirect_to', '') }}">
 
             <div class="invoice-top-controls pt-0 pb-4 d-flex justify-content-between align-items-start flex-wrap gap-3" style="margin-top: 2px;">
                 <div class="invoice-control customer-control" style="width: min(620px, 100%)">
