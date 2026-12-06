@@ -578,7 +578,7 @@ function inputHTML(counter) {
                 </td>
                 <td class="unstocked-cell">
                     <div class="old-price-wrapper position-relative">
-                     <input autocomplete="new-password" type="text" placeholder="Unstocked Name" class="form-control sales-input old-price-input" id="unstockedInput" value="" data-id="${counter}" data-name="unstocked">
+                     <textarea autocomplete="new-password" rows="2" placeholder="Unstocked Name" class="form-control sales-input old-price-input" id="unstockedInput" data-id="${counter}" data-name="unstocked"></textarea>
                         <div class="old-price-result-box" data-id="${counter}" style="display:none;"></div>
                     </div>
                 </td>
@@ -1039,38 +1039,56 @@ $(document)
         });
     });
 
+let categoryDiscountRows = [];
+
+function closeCategoryDiscountModal() {
+    $("#categoryDiscountModal").prop("hidden", true);
+}
+
 $(document)
     .off("click.categoryDiscount")
     .on("click.categoryDiscount", "#applyCategoryDiscountBtn", function () {
-        if (!percentSystemEnabled) setPercentSystemState(true);
         syncAllRowsFromDom();
         const groups = {};
         salesData.forEach(function (row) {
             const category = String(row.category_name || "").trim();
-            if (category) groups[category] = true;
+            if (category) groups[category.toLowerCase()] = category;
         });
-        const categories = Object.keys(groups);
+        const categories = Object.values(groups);
         if (!categories.length) {
             window.alert("Select Price List items with categories first.");
             return;
         }
-        categories.forEach(function (category) {
-            const existing = salesData.find(row => String(row.category_name || "").trim() === category);
-            const rawValue = window.prompt("Discount percentage for " + category + " (0-100):", String(existing?.discount_percent || "0"));
-            if (rawValue === null) return;
-            const discount = parseFloat(rawValue.trim());
-            if (!Number.isFinite(discount) || discount < 0 || discount > 100) {
-                window.alert("Please enter a discount between 0 and 100% for " + category + ".");
-                return;
-            }
-            const value = discount.toFixed(2).replace(/\.00$/, "");
-            salesData.forEach(function (row) {
-                if (String(row.category_name || "").trim() !== category) return;
-                const input = $(`#inputRow${row.id} #discountPercentInput`);
-                input.val(value).trigger("input");
-            });
+        categoryDiscountRows = categories.map(function (category) {
+            const existing = salesData.find(row => String(row.category_name || "").trim().toLowerCase() === category.toLowerCase());
+            return { name: category, discount: existing?.discount_percent || "0" };
+        });
+        $("#categoryDiscountRows").html(categoryDiscountRows.map(function (item, index) {
+            return '<tr><td>' + escapeHTML(item.name) + '</td><td><input type="number" min="0" max="100" step="0.01" class="category-discount-value" data-index="' + index + '" value="' + escapeHTML(item.discount) + '"><span class="ms-1">%</span></td></tr>';
+        }).join(""));
+        $("#categoryDiscountModal").prop("hidden", false);
+    });
+
+$(document).on("click.categoryDiscountApply", "#applyCategoryDiscounts", function () {
+    if (!percentSystemEnabled) setPercentSystemState(true);
+    let valid = true;
+    $(".category-discount-value").each(function () {
+        const value = parseFloat($(this).val());
+        if (!Number.isFinite(value) || value < 0 || value > 100) valid = false;
+    });
+    if (!valid) { window.alert("Enter a discount between 0 and 100% for every category."); return; }
+    $(".category-discount-value").each(function () {
+        const item = categoryDiscountRows[Number($(this).data("index"))];
+        const value = parseFloat($(this).val()).toFixed(2).replace(/\.00$/, "");
+        salesData.forEach(function (row) {
+            if (String(row.category_name || "").trim().toLowerCase() !== item.name.toLowerCase()) return;
+            $(`#inputRow${row.id} #discountPercentInput`).val(value).trigger("input");
         });
     });
+    closeCategoryDiscountModal();
+});
+
+$(document).on("click.categoryDiscountClose", "#closeCategoryDiscountModal, #cancelCategoryDiscount", closeCategoryDiscountModal);
 
 $(document)
     .off("click.rowDiscountReset")

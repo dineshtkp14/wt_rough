@@ -163,7 +163,7 @@
                                 <th>Quantity</th>
                                 <th>
                                     <div class="unit-header-control">
-                                        <span>Unit (PCS/KG/FEET/MTR)</span>
+                                        <span>UNIT</span>
                                         <button type="button" class="default-unit-btn" id="defaultPcsUnitBtn">PCS</button>
                                     </div>
                                 </th>
@@ -274,8 +274,16 @@
             <span id="itemUndoMessage">Item deleted.</span>
             <button type="button" id="undoItemDelete">Undo</button>
         </div>
+        <div id="categoryDiscountModal" class="category-discount-modal" hidden role="dialog" aria-modal="true" aria-labelledby="categoryDiscountTitle">
+            <div class="category-discount-dialog">
+                <div class="category-discount-header"><div><h3 id="categoryDiscountTitle">Category-wise Discount</h3><p>Set a discount for each category in this invoice.</p></div><button type="button" class="category-discount-close" id="closeCategoryDiscountModal">&times;</button></div>
+                <div class="category-discount-table-wrap"><table><thead><tr><th>Category</th><th>Discount (%)</th></tr></thead><tbody id="categoryDiscountRows"></tbody></table></div>
+                <div class="category-discount-actions"><button type="button" class="btn btn-secondary" id="cancelCategoryDiscount">Cancel</button><button type="button" class="btn btn-primary" id="applyCategoryDiscounts">Apply Discounts</button></div>
+            </div>
+        </div>
         <style>
             .category-discount-btn{background:#7c3aed;border:0;border-radius:6px;color:#fff;font-size:11px;font-weight:800;padding:4px 7px;white-space:nowrap}.category-discount-btn:hover{background:#6d28d9}
+            .category-discount-modal{position:fixed;inset:0;z-index:100002;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:20px}.category-discount-modal[hidden]{display:none!important}.category-discount-dialog{background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(15,23,42,.3);width:min(560px,100%);padding:22px}.category-discount-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid #e2e8f0;padding-bottom:12px}.category-discount-header h3{margin:0;color:#173b72;font-weight:800}.category-discount-header p{margin:4px 0 0;color:#64748b;font-size:13px}.category-discount-close{border:0;background:transparent;font-size:28px;color:#64748b;line-height:1}.category-discount-table-wrap{max-height:300px;overflow:auto;padding:14px 0}.category-discount-table-wrap table{width:100%;border-collapse:collapse}.category-discount-table-wrap th,.category-discount-table-wrap td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left}.category-discount-table-wrap th{color:#475569;font-size:12px;text-transform:uppercase}.category-discount-table-wrap input{width:130px;min-height:38px;border:1px solid #cbd5e1;border-radius:7px;padding:6px 9px}.category-discount-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:12px}
             .item-delete-modal{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:20px}
             .item-delete-modal[hidden],.item-undo-toast[hidden]{display:none!important}
             .item-delete-dialog{width:min(440px,100%);background:#fff;border-radius:14px;padding:24px;box-shadow:0 18px 50px rgba(15,23,42,.3)}
@@ -1965,6 +1973,22 @@ $(document).ready(function () {
                 width: calc(100vw - 28px);
                 padding: 22px 18px 24px;
             }
+        }
+    </style>
+    <style>
+        /* Invoice layout refinements: keep MRP unchanged while making long item names readable. */
+        .invoice-create-page .invoicetable th:nth-child(6),
+        .invoice-create-page .invoicetable td:nth-child(6) { min-width: 78px; width: 78px; }
+        .invoice-create-page .invoicetable th:nth-child(8),
+        .invoice-create-page .invoicetable td:nth-child(8) { min-width: 124px; width: 124px; }
+        .invoice-create-page .unstocked-cell #unstockedInput {
+            display: block;
+            min-height: 68px !important;
+            height: 68px !important;
+            line-height: 1.25 !important;
+            overflow-wrap: anywhere !important;
+            white-space: pre-wrap !important;
+            resize: vertical;
         }
     </style>
 
