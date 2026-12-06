@@ -2415,6 +2415,9 @@
     });
 
     cancel.addEventListener('click', closeDeleteDialog);
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) closeDeleteDialog();
+    });
     confirmButton.addEventListener('click', function () {
         if (!pendingForm) return closeDeleteDialog();
         if (!finalStep) {
