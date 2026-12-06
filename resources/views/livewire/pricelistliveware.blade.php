@@ -17,6 +17,8 @@
                 <a href="{{ route('pricelists.create') }}" class="price-list-add-btn"><i class="fa-solid fa-plus"></i> Add Price</a>
             </div>
         </div>
+        @php $activeCategory = $categoryFilter !== '' ? $categories->firstWhere('id', $categoryFilter) : null; @endphp
+        <div class="px-3 py-2 border-bottom text-muted small"><strong>{{ $activeCategory?->name ?? ($uncategorizedOnly ? 'Uncategorized' : 'All Items') }}</strong> — Total: <strong>{{ $pricelist->total() }}</strong></div>
         @if (session('success'))<div class="alert alert-success m-3 mb-0">{{ session('success') }}</div>@endif
         <div class="d-flex align-items-center gap-2 flex-wrap p-3 border-bottom">
             <label class="form-check mb-0"><input class="form-check-input" type="checkbox" wire:model="uncategorizedOnly"> <span class="form-check-label fw-bold">Uncategorized only</span></label>
@@ -29,6 +31,7 @@
                 <thead>
                     <tr>
                         <th><input type="checkbox" id="selectAllPriceItems" title="Select all visible items"></th>
+                        <th>S.N.</th>
                         <th>Id</th>
                         <th>Items Name</th>
                         <th>Category</th>
@@ -48,6 +51,7 @@
                                     @foreach ($pricelist as $i)
                     <tr>
                         <td data-label="Select"><input type="checkbox" class="price-item-checkbox" value="{{ $i->id }}" wire:model="selectedItems"></td>
+                        <td data-label="S.N.">{{ $pricelist->firstItem() + $loop->index }}</td>
                         <td data-label="Id">{{$i->id}}</td>
                         <td data-label="Name">{{ $i->itemname }}</td>
                         <td data-label="Category">{{ $i->itemCategory?->name ?: ($i->category ?: '-') }}</td>
@@ -104,7 +108,7 @@
                     @endforeach
                     
                 @else
-                 <tr><td colspan="10" class="price-list-empty">No price-list records found.</td></tr>
+                 <tr><td colspan="11" class="price-list-empty">No price-list records found.</td></tr>
                     
                  @endif
                 </tbody>
