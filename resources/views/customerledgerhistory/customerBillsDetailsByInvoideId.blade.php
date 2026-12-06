@@ -56,6 +56,18 @@
 
 <div class="container">
 
+    @php
+        $isAdmin = Auth::check() && ((Auth::user()->role ?? null) === 'admin' || Auth::user()->email === 'dineshtkp14@gmail.com');
+    @endphp
+
+    @unless($isAdmin)
+        <div class="bill-tools-toggle-wrap">
+            <button type="button" class="bill-tools-toggle" id="billToolsToggle" aria-expanded="false" aria-controls="billAdminTools">
+                Unhide
+            </button>
+        </div>
+    @endunless
+
 
     <span class="thisisforhideandshow">
 
@@ -76,7 +88,7 @@
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-3 bill-admin-tool" @unless($isAdmin) hidden @endunless>
             <div class="card mb-3">
                 <div class="card-body">
                     <h5 class="card-title">Delete Invoice</h5>
@@ -97,7 +109,7 @@
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-3 bill-admin-tool" @unless($isAdmin) hidden @endunless>
             <div class="card mb-3">
                 <div class="card-body">
                     <h5 class="card-title">Update Invoice Type</h5>
@@ -134,7 +146,7 @@
 
 
 {{-- //updatecustomername --}}
-<div class="col-md-3">
+<div class="col-md-3 bill-admin-tool" @unless($isAdmin) hidden @endunless>
     <div class="card mb-3">
         <div class="card-body">
           
@@ -485,6 +497,54 @@ function openPdfInNewTab(event, url) {
 
 
     
+    </script>
+    <style>
+        .bill-tools-toggle-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin: -8px 0 10px;
+        }
+
+        .bill-tools-toggle {
+            background: #f8fafc;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+        }
+
+        .bill-tools-toggle:hover,
+        .bill-tools-toggle:focus-visible {
+            background: #e2e8f0;
+            border-color: #64748b;
+            color: #0f172a;
+            outline: none;
+        }
+
+        .bill-admin-tool[hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .bill-tools-toggle-wrap { margin-top: 0; }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggle = document.getElementById('billToolsToggle');
+            if (!toggle) return;
+
+            toggle.addEventListener('click', function () {
+                const shouldShow = toggle.getAttribute('aria-expanded') !== 'true';
+                document.querySelectorAll('.bill-admin-tool').forEach(function (section) {
+                    section.hidden = !shouldShow;
+                });
+                toggle.setAttribute('aria-expanded', shouldShow ? 'true' : 'false');
+                toggle.textContent = shouldShow ? 'Hide' : 'Unhide';
+            });
+        });
     </script>
 </div>
 @stop
