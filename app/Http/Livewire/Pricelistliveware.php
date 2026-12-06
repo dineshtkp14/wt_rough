@@ -74,17 +74,19 @@ class Pricelistliveware extends Component
        $list = pricelist::with('itemCategory')->orderby('id','DESC')->select('*');
        if ($this->categoryFilter !== '') $list->where('category_id', $this->categoryFilter);
        if ($this->uncategorizedOnly) $list->whereNull('category_id');
-        if(!empty($this->searchTerm)){
+        $search = trim((string) $this->searchTerm);
+        if ($search !== '') {
+            $tokens = preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY);
 
-            $term = '%' . trim($this->searchTerm) . '%';
-            $list->where(function ($query) use ($term) {
-                $query->where('id', 'like', $term)
-                    ->orWhere('itemname', 'like', $term)
-                    ->orWhere('category', 'like', $term)
-                    ->orWhereHas('itemCategory', fn ($category) => $category->where('name', 'like', $term));
-            });
-
-            
+            foreach ($tokens as $token) {
+                $term = '%' . $token . '%';
+                $list->where(function ($query) use ($term) {
+                    $query->where('id', 'like', $term)
+                        ->orWhere('itemname', 'like', $term)
+                        ->orWhere('category', 'like', $term)
+                        ->orWhereHas('itemCategory', fn ($category) => $category->where('name', 'like', $term));
+                });
+            }
         }
          $list =$list->paginate(200);
         

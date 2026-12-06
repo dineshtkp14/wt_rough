@@ -27,7 +27,7 @@
             <div class="price-list-toolbar-right">
                 <div class="price-list-search-wrap">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" class="price-list-search" placeholder="Search item name or ID" wire:model="searchTerm">
+                    <input type="search" class="price-list-search" placeholder="Search item name or ID" wire:model.debounce.300ms="searchTerm" autocomplete="off">
                 </div>
                 <select class="form-select" wire:model="categoryFilter" style="min-width:190px"><option value="">All Categories</option>@foreach($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select>
                 <button type="button" class="btn btn-outline-secondary" wire:click="clearFilters"><i class="fa-solid fa-rotate-left me-1"></i>Show All</button>
