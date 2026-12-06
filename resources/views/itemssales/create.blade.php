@@ -277,7 +277,7 @@
         <div id="categoryDiscountModal" class="category-discount-modal" hidden role="dialog" aria-modal="true" aria-labelledby="categoryDiscountTitle">
             <div class="category-discount-dialog">
                 <div class="category-discount-header"><div><h3 id="categoryDiscountTitle">Category-wise Discount</h3><p>Set a discount for each category in this invoice.</p></div><button type="button" class="category-discount-close" id="closeCategoryDiscountModal">&times;</button></div>
-                <div class="category-discount-table-wrap"><table><thead><tr><th>Category</th><th>Discount (%)</th></tr></thead><tbody id="categoryDiscountRows"></tbody></table></div>
+                <div class="category-discount-table-wrap"><div class="category-discount-grid category-discount-grid-head"><div>Category</div><div>Discount (%)</div></div><div id="categoryDiscountRows"></div></div>
                 <div class="category-discount-actions"><button type="button" class="btn btn-secondary" id="cancelCategoryDiscount">Cancel</button><button type="button" class="btn btn-primary" id="applyCategoryDiscounts">Apply Discounts</button></div>
             </div>
         </div>
@@ -295,6 +295,17 @@
             #invoiceTableBody tr.delete-pending select{background:#000!important;color:#fff!important;border-color:#000!important;font-weight:800!important}
             #invoiceTableBody tr.delete-pending input::placeholder{color:#fff!important;opacity:.9}
             #invoiceTableBody tr.delete-pending select option{background:#000;color:#fff}
+        </style>
+        <style>
+            .category-discount-dialog{width:min(680px,calc(100vw - 32px))!important}
+            .category-discount-table-wrap{max-width:100%!important;overflow-y:auto!important;overflow-x:hidden!important}
+            .category-discount-grid{display:grid!important;grid-template-columns:minmax(0,1fr) 150px!important;gap:0!important;width:100%!important;max-width:100%!important}
+            .category-discount-grid-head{background:#3048cc;color:#fff;font-size:12px;font-weight:900;text-transform:uppercase}
+            .category-discount-grid-head>div,.category-discount-grid-row>div{min-width:0;padding:10px 12px;overflow-wrap:anywhere;white-space:normal}
+            .category-discount-grid-row{border-bottom:1px solid #cbd5e1;align-items:center;background:#fff}
+            .category-discount-grid-row:nth-child(even){background:#f8fafc}
+            .category-discount-grid-row>div:last-child{display:flex;align-items:center;gap:6px}
+            .category-discount-grid-row input{box-sizing:border-box;width:100%!important;min-height:38px;border:1px solid #cbd5e1;border-radius:7px;padding:6px 9px}
         </style>
 
         <div class="modal fade" id="quickCustomerModal" tabindex="-1" aria-labelledby="quickCustomerModalLabel" aria-hidden="true">

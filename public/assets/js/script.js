@@ -1064,7 +1064,7 @@ $(document)
             return { name: category, discount: existing?.discount_percent || "0" };
         });
         $("#categoryDiscountRows").html(categoryDiscountRows.map(function (item, index) {
-            return '<tr><td>' + escapeHTML(item.name) + '</td><td><input type="number" min="0" max="100" step="0.01" class="category-discount-value" data-index="' + index + '" value="' + escapeHTML(item.discount) + '"><span class="ms-1">%</span></td></tr>';
+            return '<div class="category-discount-grid category-discount-grid-row"><div>' + escapeHTML(item.name) + '</div><div><input type="number" min="0" max="100" step="0.01" class="category-discount-value" data-index="' + index + '" value="' + escapeHTML(item.discount) + '"><span>%</span></div></div>';
         }).join(""));
         $("#categoryDiscountModal").prop("hidden", false);
     });
