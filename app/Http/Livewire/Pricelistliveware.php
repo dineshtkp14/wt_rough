@@ -25,7 +25,10 @@ class Pricelistliveware extends Component
         if(!empty($this->searchTerm)){
 
             $list->orWhere('id','like',"%".$this->searchTerm."%");
-            $list->orWhere('itemname','like',"%".$this->searchTerm."%");
+            $list->where(function ($query) {
+                $query->where('itemname','like',"%".$this->searchTerm."%")
+                    ->orWhere('category','like',"%".$this->searchTerm."%");
+            });
 
             
         }

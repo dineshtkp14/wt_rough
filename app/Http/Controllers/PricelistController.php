@@ -56,6 +56,7 @@ class PricelistController extends Controller
 
         'items' => 'required|array|min:1|max:12',
         'items.*.itemname' => 'required|string|max:255',
+        'items.*.category' => 'nullable|string|max:100',
         'items.*.unit' => 'required|string|in:PCS,KG,FEET,MTR',
         'items.*.costprice' => 'required|numeric',
         'items.*.saleprice' => 'required|numeric',
@@ -68,6 +69,7 @@ class PricelistController extends Controller
         foreach ($req->items as $item) {
             $pricelistobj=new pricelist();
             $pricelistobj->itemname=$item['itemname'];
+            $pricelistobj->category=$item['category'] ?? null;
             $pricelistobj->unit=$item['unit'];
             $pricelistobj->costprice=$item['costprice'];
             $pricelistobj->saleprice=$item['saleprice'];
@@ -109,6 +111,7 @@ class PricelistController extends Controller
         $validator=Validator::make($req->all(),[
 
             'itemname'=>'required',
+        'category'=>'nullable|string|max:100',
         'unit'=>'required|string|in:PCS,KG,FEET,MTR',
         'costprice'=>'required|numeric', 
         'saleprice'=>'required|numeric', 
@@ -122,6 +125,7 @@ class PricelistController extends Controller
           
         $pricelistobj= pricelist::find($id);
         $pricelistobj->itemname=$req->itemname;
+        $pricelistobj->category=$req->category;
         $pricelistobj->unit=$req->unit;
         $pricelistobj->costprice=$req->costprice;
         $pricelistobj->saleprice=$req->saleprice;

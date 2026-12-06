@@ -20,6 +20,7 @@
                     <tr>
                         <th>Id</th>
                         <th>Items Name</th>
+                        <th>Category</th>
                         <th>Unit</th>
                         <th>MRP</th>
                         <th>Note</th>
@@ -37,6 +38,7 @@
                     <tr>
                         <td data-label="Id">{{$i->id}}</td>
                         <td data-label="Name">{{ $i->itemname }}</td>
+                        <td data-label="Category">{{ $i->category ?: '-' }}</td>
                         <td data-label="Unit">{{ $i->unit ?: '-' }}</td>
                         <td data-label="Address">{{ $i->saleprice}}</td>
                         <td data-label="Contact No.">{{ $i->note }}</td>
@@ -57,6 +59,7 @@
                       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
+                     <h2>Category: {{ $i->category ?: '-' }}</h2>
                      <h2>Cost Price: {{$i->costprice}}  /-<br></h2>
                     <h2> Unit: {{ $i->unit ?: '-' }}</h2>
                     <h2> WholeSale Price: {{$i->wholesaleprice}}  /-</h2>
@@ -89,7 +92,7 @@
                     @endforeach
                     
                 @else
-                 <tr><td colspan="8" class="price-list-empty">No price-list records found.</td></tr>
+                 <tr><td colspan="9" class="price-list-empty">No price-list records found.</td></tr>
                     
                  @endif
                 </tbody>

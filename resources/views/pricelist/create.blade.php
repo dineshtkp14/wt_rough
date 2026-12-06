@@ -20,6 +20,7 @@
         @php
             $oldPriceItems = old('items', [[
                 'itemname' => '',
+                'category' => '',
                 'unit' => '',
                 'costprice' => '',
                 'saleprice' => '',
@@ -44,6 +45,7 @@
                         <colgroup>
                             <col style="width: 72px;">
                             <col>
+                            <col style="width: 180px;">
                             <col style="width: 140px;">
                             <col style="width: 170px;">
                             <col style="width: 170px;">
@@ -61,6 +63,7 @@
                                     </div>
                                 </th>
                                 <th>Item Name</th>
+                                <th>Category</th>
                                 <th>
                                     <div class="price-unit-head">
                                         <span>Unit</span>
@@ -116,6 +119,7 @@
             row.innerHTML = [
                 '<td><span class="price-row-number"></span><button type="button" class="price-remove-btn" title="Remove row"><i class="fa-solid fa-trash"></i></button></td>',
                 '<td><input type="text" class="form-control" data-field="itemname" required autocomplete="off"></td>',
+                '<td><input type="text" class="form-control" data-field="category" placeholder="e.g. Electrical" autocomplete="off"></td>',
                 '<td><select class="form-select" data-field="unit" required><option value="">select</option><option value="PCS">PCS</option><option value="KG">KG</option><option value="FEET">FEET</option><option value="MTR">MTR</option></select></td>',
                 '<td><input type="number" step="0.01" min="0" class="form-control" data-field="costprice" required></td>',
                 '<td><input type="number" step="0.01" min="0" class="form-control" data-field="saleprice" required></td>',

@@ -24,6 +24,11 @@
                     @enderror
             </div>
             <div class="col-md-6">
+                    <label for="category" class="form-label">Category</label>
+                    <input type="text" class="form-control @error('category') is-invalid @enderror" name="category" id="category" value="{{ old('category',$pricelistdata->category) }}" placeholder="e.g. Electrical">
+                    @error('category')<p class="invalid-feedback">{{ $message }}</p>@enderror
+            </div>
+            <div class="col-md-6">
                     <label for="unit" class="form-label">Unit</label>
                     <select class="form-select @error('unit') is-invalid @enderror" name="unit" id="unit">
                         <option value="">select</option>
