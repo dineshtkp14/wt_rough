@@ -1381,21 +1381,27 @@ function smartLevenshtein(left, right) {
 
 function smartSearchScore(item, query) {
     const name = smartNormalize(item.itemsname);
-    const terms = smartNormalize(query).split(" ").filter(Boolean);
+    const normalizedQuery = smartNormalize(query);
+    const terms = normalizedQuery.split(" ").filter(Boolean);
     if (!terms.length) return 0;
     const tokens = name.split(" ");
-    let score = name === smartNormalize(query) ? 10000 : (name.includes(smartNormalize(query)) ? 5000 : 0);
+    const exactTokenCounts = terms.reduce((counts, term) => { counts[term] = (counts[term] || 0) + 1; return counts; }, {});
+    const nameTokenCounts = tokens.reduce((counts, token) => { counts[token] = (counts[token] || 0) + 1; return counts; }, {});
+    const exactNameAndSize = terms.length === tokens.length && terms.every(term => nameTokenCounts[term] && nameTokenCounts[term] >= exactTokenCounts[term]);
+    let score = exactNameAndSize ? 10000 : (name.replace(/\s+/g, "").includes(normalizedQuery.replace(/\s+/g, "")) ? 4000 : 0);
+    let exactMatches = 0;
     for (const term of terms) {
         const numeric = /^\d+(?:\.\d+)?$/.test(term);
         let best = -1;
         tokens.forEach(token => {
-            if (token === term) best = Math.max(best, numeric ? 1000 : 700);
+            if (token === term) { best = Math.max(best, numeric ? 1000 : 700); exactMatches++; }
             else if (token.startsWith(term) || token.includes(term)) best = Math.max(best, 450);
             else if (!numeric && term.length >= 3 && smartLevenshtein(token, term) <= Math.max(1, Math.floor(term.length / 4))) best = Math.max(best, 250);
         });
         if (best < 0) return -1;
         score += best;
     }
+    if (!exactNameAndSize && exactMatches === terms.length) score -= Math.max(0, tokens.length - terms.length) * 120;
     return score;
 }
 
