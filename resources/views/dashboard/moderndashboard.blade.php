@@ -1851,13 +1851,12 @@
                                             <i class="fas fa-pen"></i>
                                             Edit
                                         </a>
-                                        <form action="{{ route('customer.deletebillno') }}" method="POST" class="delete-invoice-form">
+                                        <form action="{{ route('customer.deletebillno') }}" method="POST" class="delete-invoice-form" data-delete-record="invoice {{ $inv['id'] }}">
                                             @csrf
                                             @method('DELETE')
                                             <input type="hidden" name="invoiceid" value="{{ $inv['invoice_id'] }}">
                                             <input type="hidden" name="redirect_to" value="modern.dashboard">
-                                            <button type="submit" class="btn-delete-invoice"
-                                                onclick="return confirm('Delete invoice {{ $inv['id'] }}? This cannot be undone.');">
+                                            <button type="submit" class="btn-delete-invoice">
                                                 <i class="fas fa-trash-alt"></i>
                                                 Delete
                                             </button>
@@ -1926,12 +1925,11 @@
                                             <i class="fas fa-pen"></i>
                                             Edit
                                         </a>
-                                        <form action="{{ route('cpayments.destroy', $pay['payment_id']) }}" method="POST" class="delete-invoice-form">
+                                        <form action="{{ route('cpayments.destroy', $pay['payment_id']) }}" method="POST" class="delete-invoice-form" data-delete-record="payment {{ $pay['receipt'] }}">
                                             @csrf
                                             @method('DELETE')
                                             <input type="hidden" name="redirect_to" value="modern.dashboard">
-                                            <button type="submit" class="btn-delete-invoice"
-                                                onclick="return confirm('Delete receipt {{ $pay['receipt'] }}? This cannot be undone.');">
+                                            <button type="submit" class="btn-delete-invoice">
                                                 <i class="fas fa-trash-alt"></i>
                                                 Delete
                                             </button>
@@ -1986,13 +1984,12 @@
                                             <i class="fas fa-pen"></i>
                                             Edit
                                         </a>
-                                        <form action="{{ route('creditnotescustomers.deletebillno') }}" method="POST" class="delete-invoice-form">
+                                        <form action="{{ route('creditnotescustomers.deletebillno') }}" method="POST" class="delete-invoice-form" data-delete-record="credit note {{ $note['id'] }}">
                                             @csrf
                                             @method('DELETE')
                                             <input type="hidden" name="invoiceid" value="{{ $note['credit_note_id'] }}">
                                             <input type="hidden" name="redirect_to" value="modern.dashboard">
-                                            <button type="submit" class="btn-delete-invoice"
-                                                onclick="return confirm('Delete credit note {{ $note['id'] }}? This cannot be undone.');">
+                                            <button type="submit" class="btn-delete-invoice">
                                                 <i class="fas fa-trash-alt"></i>
                                                 Delete
                                             </button>
@@ -2361,6 +2358,85 @@
             }
         }
     });
+</script>
+
+<style>
+    .financial-delete-modal{align-items:center;background:rgba(15,23,42,.62);display:flex;inset:0;justify-content:center;padding:20px;position:fixed;z-index:100000}
+    .financial-delete-modal[hidden]{display:none}
+    .financial-delete-dialog{background:#fff;border-radius:14px;box-shadow:0 20px 55px rgba(15,23,42,.3);max-width:460px;padding:26px;width:100%}
+    .financial-delete-dialog h3{color:#172554;font-size:21px;margin:0 0 10px}
+    .financial-delete-dialog p{color:#475569;font-size:15px;line-height:1.45;margin:0 0 22px}
+    .financial-delete-actions{display:flex;gap:10px;justify-content:flex-end}
+    .financial-delete-actions button{border:0;border-radius:8px;font-weight:800;min-width:88px;padding:10px 16px}
+    .financial-delete-cancel{background:#e2e8f0;color:#334155}
+    .financial-delete-confirm{background:#dc2626;color:#fff}
+</style>
+<div class="financial-delete-modal" id="financialDeleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="financialDeleteTitle">
+    <div class="financial-delete-dialog">
+        <h3 id="financialDeleteTitle">Confirm deletion</h3>
+        <p id="financialDeleteMessage"></p>
+        <div class="financial-delete-actions">
+            <button type="button" class="financial-delete-cancel" id="financialDeleteCancel">Cancel</button>
+            <button type="button" class="financial-delete-confirm" id="financialDeleteConfirm">OK</button>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    const modal = document.getElementById('financialDeleteModal');
+    const message = document.getElementById('financialDeleteMessage');
+    const cancel = document.getElementById('financialDeleteCancel');
+    const confirmButton = document.getElementById('financialDeleteConfirm');
+    if (!modal || !message || !cancel || !confirmButton) return;
+
+    let pendingForm = null;
+    let finalStep = false;
+
+    function closeDeleteDialog() {
+        pendingForm = null;
+        finalStep = false;
+        modal.hidden = true;
+    }
+
+    function openDeleteDialog(form) {
+        pendingForm = form;
+        finalStep = false;
+        message.textContent = 'Are you sure you want to delete this record?';
+        confirmButton.textContent = 'OK';
+        modal.hidden = false;
+        window.setTimeout(() => cancel.focus(), 0);
+    }
+
+    document.addEventListener('submit', function (event) {
+        const form = event.target.closest('.delete-invoice-form');
+        if (!form || form.dataset.confirmed === '1') return;
+        event.preventDefault();
+        openDeleteDialog(form);
+    });
+
+    cancel.addEventListener('click', closeDeleteDialog);
+    confirmButton.addEventListener('click', function () {
+        if (!pendingForm) return closeDeleteDialog();
+        if (!finalStep) {
+            finalStep = true;
+            message.textContent = 'Final confirmation: Are you sure you want to permanently delete this record?';
+            confirmButton.textContent = 'OK';
+            window.setTimeout(() => cancel.focus(), 0);
+            return;
+        }
+        const form = pendingForm;
+        form.dataset.confirmed = '1';
+        closeDeleteDialog();
+        form.submit();
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (!modal.hidden && event.key === 'Escape') {
+            event.preventDefault();
+            closeDeleteDialog();
+        }
+    });
+})();
 </script>
 
 @endsection
