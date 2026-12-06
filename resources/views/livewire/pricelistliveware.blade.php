@@ -1,3 +1,4 @@
+<div class="container price-list-container">
 <style>
     .price-list-container .price-list-toolbar-modern{align-items:center;display:flex;gap:18px;justify-content:space-between;padding:14px 18px 14px 60px!important}
     .price-list-container .price-list-heading-modern{align-items:center;display:flex;gap:10px;min-width:210px}
@@ -18,7 +19,6 @@
     @media(max-width:1100px){.price-list-container .price-list-toolbar-modern{align-items:stretch;flex-direction:column;gap:10px;padding-left:18px!important}.price-list-container .price-list-heading-modern{justify-content:space-between}.price-list-container .price-list-toolbar-modern .price-list-toolbar-right{flex-wrap:wrap;justify-content:flex-start}.price-list-container .price-list-toolbar-modern .price-list-search-wrap{flex:1 1 100%;max-width:none;min-width:220px}.price-list-container .price-list-toolbar-modern .form-select{flex:1;min-width:170px!important}}
     @media(max-width:600px){.price-list-container .price-list-toolbar-modern .price-list-toolbar-right>*{flex:1 1 100%}.price-list-container .price-list-toolbar-modern .price-list-search-wrap{min-width:100%}.price-list-container .price-list-bulk-toolbar .price-selected-count{margin-right:0;width:100%}}
 </style>
-<div class="container price-list-container">
   
     <div class="card text-center price-list-card">
         <div class="price-list-toolbar price-list-toolbar-modern">
