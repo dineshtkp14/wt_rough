@@ -59,6 +59,7 @@
     .price-list-toolbar-modern .form-select { background-color: #fff !important; border: 1px solid #cbd5e1 !important; color: #172033 !important; opacity: 1 !important; }
     .price-list-toolbar-modern .form-select option { background: #fff; color: #172033; }
     .price-list-toolbar-modern .price-list-search { background: #fff; color: #172033; }
+    .price-list-toolbar-modern .price-list-search { width: 100%; }
     .price-list-toolbar-modern .price-list-search::placeholder { color: #64748b; opacity: 1; }
     @media (max-width: 700px) { .price-list-page { padding-top: 16px; } .price-list-toolbar { align-items: stretch; flex-direction: column; } .price-list-toolbar-right { flex-direction: column; } .price-list-search { width: 100%; } .price-list-add-btn { justify-content: center; width: 100%; } .price-list-table-wrap { padding: 12px; } }
 </style>
