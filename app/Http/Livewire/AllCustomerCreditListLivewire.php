@@ -645,6 +645,12 @@ class AllCustomerCreditListLivewire extends Component
             $query->where('c.type', 'customer');
         }
 
+        if ($this->sortBy === 'shop_more_than_30_days') {
+            $query->where('c.type', 'shop')
+                ->whereNotNull('lt.latest_date')
+                ->whereDate('lt.latest_date', '<=', now()->subDays(30)->toDateString());
+        }
+
         if (Schema::hasColumn('customerinfos', 'is_safe_customer')) {
             if ($this->safetyFilter === 'safe') {
                 $query->where('c.is_safe_customer', true);
@@ -732,6 +738,7 @@ class AllCustomerCreditListLivewire extends Component
             'shop' => 'Shop Only',
             'customer' => 'Customer Only',
             'advance_deposit' => 'Advance Deposit Only',
+            'shop_more_than_30_days' => 'Shop · More Than 30 Days',
             'more_than_45_days' => 'More Than 45 Days',
             'more_than_90_days' => 'More Than 90 Days',
             'more_than_180_days' => 'More Than 180 Days',

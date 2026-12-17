@@ -17,6 +17,7 @@
                 <option value="shop">Shop Only</option>
                 <option value="customer">Customer Only</option>
                 <option value="advance_deposit">Advance Deposit Only</option>
+                <option value="shop_more_than_30_days">Shop · More Than 30 Days</option>
                 <option value="more_than_45_days">More Than 45 Days</option>
                 <option value="more_than_90_days">More Than 90 Days</option>
                 <option value="more_than_180_days">More Than 180 Days</option>
