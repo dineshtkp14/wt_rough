@@ -62,6 +62,7 @@ class ItemsSearchAPI extends Controller
             $priceList = $priceListByName->get($item->itemsname);
 
             $item->source_type = 'stock';
+            $item->price_list_id = $priceList?->id;
             $item->list_price = $priceList ? (float) $priceList->saleprice : null;
             $item->price_list_saleprice = $priceList ? (float) $priceList->saleprice : null;
             $item->price_list_wholesaleprice = $priceList ? (float) $priceList->wholesaleprice : null;

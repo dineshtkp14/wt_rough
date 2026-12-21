@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Session;
 use App\Models\salesitem;
+use App\Models\pricelist;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -244,6 +245,7 @@ class ItemsalesController extends Controller
             $data = new salesitem();
             $data->invoiceid = $invoice_data->id;
             $data->itemid = $value->product == "" ? null : $value->product;
+            $data->price_list_id = !empty($value->price_list_id) ? (int) $value->price_list_id : null;
 
             $data->unstockedname = $value->unstocked;
             $data->date = $req->date;
@@ -260,6 +262,7 @@ class ItemsalesController extends Controller
             }
 
             $data->price = $value->price;
+            $data->cost_price_snapshot = $this->costPriceForSaleRow($value);
             $data->list_price = $percentSystemEnabled && property_exists($value, 'list_price') && $value->list_price !== ''
                 ? $value->list_price
                 : null;
@@ -561,5 +564,18 @@ class ItemsalesController extends Controller
 
 
 
-    
+    private function costPriceForSaleRow($row): ?float
+    {
+        if (property_exists($row, 'historical_cost_price') && $row->historical_cost_price !== null && $row->historical_cost_price !== '') {
+            return is_numeric($row->historical_cost_price) ? (float) $row->historical_cost_price : null;
+        }
+
+        if (!empty($row->price_list_id)) {
+            $cost = pricelist::whereKey((int) $row->price_list_id)->value('costprice');
+            return $cost !== null ? (float) $cost : null;
+        }
+
+        return null;
+    }
+
 }

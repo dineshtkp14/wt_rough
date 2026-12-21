@@ -1196,6 +1196,7 @@
                 invoiceHtml += '<th>Unit</th>';
                 invoiceHtml += '<th>Sold Price</th>';
                 invoiceHtml += '<th>Amount</th>';
+                invoiceHtml += '<th>Net Profit</th>';
                 invoiceHtml += '</tr></thead>';
                 invoiceHtml += '<tbody>';
 
@@ -1210,8 +1211,9 @@
                     invoiceHtml += '<td>' + (item.item_name || '') + '</td>';
                     invoiceHtml += '<td>' + (item.quantity || '') + '</td>';
                     invoiceHtml += '<td>' + (item.unit || '') + '</td>';
-                    invoiceHtml += '<td>' + (item.price || '') + '</td>';
-                    invoiceHtml += '<td>' + (item.subtotal || '') + '</td>';
+                    invoiceHtml += '<td>' + formatNpr(item.price) + '</td>';
+                    invoiceHtml += '<td>' + formatNpr(item.subtotal) + '</td>';
+                    invoiceHtml += '<td>' + (item.net_profit === null || item.net_profit === undefined ? 'Cost unavailable' : formatNpr(item.net_profit)) + '</td>';
                     invoiceHtml += '</tr>';
                     sn++;
                 });
@@ -1220,28 +1222,34 @@
                 invoiceHtml += '<tr class="total-row">';
                 invoiceHtml += '<td colspan="3" class="text-right"><strong>Total Quantity:</strong></td>';
                 invoiceHtml += '<td><strong>' + (Number.isInteger(totalQuantity) ? totalQuantity : totalQuantity.toFixed(2)) + '</strong></td>';
-                invoiceHtml += '<td colspan="3"></td>';
+                invoiceHtml += '<td colspan="4"></td>';
                 invoiceHtml += '</tr>';
 
                 invoiceHtml += '<tr class="total-row">';
-                invoiceHtml += '<td colspan="5"></td>';
+                invoiceHtml += '<td colspan="6"></td>';
                 invoiceHtml += '<td class="text-right"><strong>Sub-Total:</strong></td>';
                 invoiceHtml += '<td><strong>' + parseFloat(data.subtotal || 0).toFixed(2) + '</strong></td>';
                 invoiceHtml += '</tr>';
 
                 invoiceHtml += '<tr class="total-row">';
-                invoiceHtml += '<td colspan="5"></td>';
+                invoiceHtml += '<td colspan="6"></td>';
                 invoiceHtml += '<td class="text-right"><strong>E-Discount:</strong></td>';
                 invoiceHtml += '<td><strong>' + parseFloat(data.discount || 0).toFixed(2) + '</strong></td>';
                 invoiceHtml += '</tr>';
 
                 invoiceHtml += '<tr class="total-row">';
-                invoiceHtml += '<td colspan="5" class="notes"><strong>Notes:</strong> ' + (data.notes || '') + '</td>';
+                invoiceHtml += '<td colspan="6" class="notes"><strong>Notes:</strong> ' + (data.notes || '') + '</td>';
                 invoiceHtml += '<td class="text-right"><strong>Total Amount:</strong></td>';
                 invoiceHtml += '<td><strong>' + parseFloat(data.total || 0).toFixed(2) + '</strong></td>';
                 invoiceHtml += '</tr>';
 
                 invoiceHtml += '</tbody></table>';
+
+                const profitAvailable = data.profit && data.profit.available;
+                invoiceHtml += '<div style="margin-top:16px;padding:14px 16px;background:#fff7ed;border:1px solid #fdba74;border-left:5px solid #f97316;border-radius:8px;display:flex;gap:28px;flex-wrap:wrap;">';
+                invoiceHtml += '<div><strong>Total Invoice Profit:</strong> ' + (profitAvailable ? formatNpr(data.profit.total_profit) : 'Cost unavailable') + '</div>';
+                invoiceHtml += '<div><strong>Overall Profit % on Cost:</strong> ' + (profitAvailable && data.profit.overall_percent_on_cost !== null ? Number(data.profit.overall_percent_on_cost).toFixed(2) + '%' : 'N/A') + '</div>';
+                invoiceHtml += '</div>';
 
                 // Footer
                 invoiceHtml += '<div class="footer-info">';
@@ -1259,6 +1267,11 @@
                 body.innerHTML += '<p>Error loading invoice: ' + error.message + '</p>';
                 body.innerHTML += '</div>';
             });
+    }
+
+    function formatNpr(value) {
+        const amount = Number(value || 0);
+        return 'NPR ' + amount.toFixed(2);
     }
 
     function closeInvoiceModal() {

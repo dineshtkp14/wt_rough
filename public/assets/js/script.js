@@ -715,6 +715,9 @@ function appendInputRow(rowData = null, forcedId = null) {
         discount: "",
         list_price: rowData && rowData.list_price ? `${rowData.list_price}` : "",
         discount_percent: rowData && rowData.discount_percent ? `${rowData.discount_percent}` : "",
+        price_list_id: rowData && rowData.price_list_id ? `${rowData.price_list_id}` : "",
+        historical_cost_price: rowData && rowData.historical_cost_price !== null && rowData.historical_cost_price !== undefined
+            ? `${rowData.historical_cost_price}` : "",
         subtotal: rowData && rowData.subtotal ? `${rowData.subtotal}` : "",
     };
 
@@ -1620,6 +1623,7 @@ function triggerProductResultClick() {
             $(currentLink).find("h6").text(isPriceList ? "" : data.itemsname);
             $(currentLink).find("p").text(isPriceList ? "Price List" : "or select Items");
             salesData[currentIndex]["product"] = isPriceList ? "" : `${data.id}`;
+            salesData[currentIndex]["price_list_id"] = data.price_list_id || "";
 
             const listPrice = data.list_price !== null && data.list_price !== undefined && `${data.list_price}` !== ""
                 ? `${data.list_price}`

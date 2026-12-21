@@ -506,7 +506,9 @@ Route::get('/billno',[CustomerLedgerHistroy::class,'returnBillsDEtailsByInvoicei
 Route::post('/admin/fiscal-display-mode', [FiscalDisplaySettingsController::class, 'update'])
     ->middleware('auth')
     ->name('admin.fiscal-display-mode');
-Route::get('/api/invoice-data',[ModernDashboardController::class,'getInvoiceData'])->name('api.invoice.data');
+Route::get('/api/invoice-data',[ModernDashboardController::class,'getInvoiceData'])
+    ->middleware('auth')
+    ->name('api.invoice.data');
 Route::get('/api/payment-data',[ModernDashboardController::class,'getPaymentData'])->name('api.payment.data');
 Route::get('/api/credit-note-data',[ModernDashboardController::class,'getCreditNoteData'])->name('api.creditnote.data');
 Route::get('/api/customer-missing-invoices',[CustomerLedgerHistroy::class,'checkMissingCustomerInvoices'])->name('api.customer.missing-invoices');

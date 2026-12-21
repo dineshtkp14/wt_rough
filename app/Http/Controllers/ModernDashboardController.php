@@ -332,6 +332,8 @@ class ModernDashboardController extends Controller
 
     public function getInvoiceData(Request $req)
     {
+        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403);
+
         $invoiceId = $req->query('invoiceid');
 
         $invoice = invoice::with('customer')->find($invoiceId);
@@ -339,20 +341,57 @@ class ModernDashboardController extends Controller
             return response()->json(['error' => 'Invoice not found'], 404);
         }
 
-        $items = salesitem::where('invoiceid', $invoiceId)
+        $salesRows = salesitem::where('invoiceid', $invoiceId)
             ->with('item')
-            ->get()
-            ->map(function($si) {
+            ->orderBy('id')
+            ->get();
+
+        $invoiceSubtotal = (float) ($invoice->subtotal ?? 0);
+        $invoiceDiscount = max(0, (float) ($invoice->discount ?? 0));
+        $totalCost = 0.0;
+        $totalProfit = 0.0;
+        $hasUnavailableCost = false;
+
+        $items = $salesRows->map(function($si) use ($invoiceSubtotal, $invoiceDiscount, &$totalCost, &$totalProfit, &$hasUnavailableCost) {
+                $lineSubtotal = (float) ($si->subtotal ?? 0);
+                // Allocate the invoice-wide discount once, proportionally to
+                // each line. This keeps the displayed amounts equal to the
+                // invoice total without changing any stored invoice values.
+                $discountShare = $invoiceSubtotal > 0
+                    ? $invoiceDiscount * ($lineSubtotal / $invoiceSubtotal)
+                    : 0.0;
+                $amount = round($lineSubtotal - $discountShare, 2);
+                $quantity = (float) ($si->quantity ?? 0);
+                $costPrice = $si->cost_price_snapshot !== null
+                    ? (float) $si->cost_price_snapshot
+                    : null;
+                $lineCost = $costPrice === null ? null : $quantity * $costPrice;
+                $lineProfit = $lineCost === null ? null : $amount - $lineCost;
+
+                if ($lineCost === null) {
+                    $hasUnavailableCost = true;
+                } else {
+                    $totalCost += $lineCost;
+                    $totalProfit += $lineProfit;
+                }
+
                 return [
                     'item_id' => $si->itemid,
                     'item_name' => $si->item ? $si->item->itemsname : $si->unstockedname,
                     'mrp' => $si->mrp,
-                    'quantity' => $si->quantity,
+                    'quantity' => $quantity,
                     'unit' => $si->unit,
                     'price' => $si->price,
-                    'subtotal' => $si->subtotal,
+                    'subtotal' => $amount,
+                    'cost_price' => $costPrice,
+                    'net_profit' => $lineProfit,
                 ];
             });
+
+        $profitAvailable = !$hasUnavailableCost;
+        $overallProfitPercent = $profitAvailable && $totalCost > 0
+            ? ($totalProfit / $totalCost) * 100
+            : null;
 
         $isPaid = ($invoice->inv_type === 'cash') || customerledgerdetails::where('invoiceid', $invoiceId)->where('credit', '>', 0)->exists();
 
@@ -377,6 +416,12 @@ class ModernDashboardController extends Controller
                 'email' => $invoice->customer ? $invoice->customer->email : null,
             ],
             'items' => $items,
+            'profit' => [
+                'available' => $profitAvailable,
+                'total_profit' => $profitAvailable ? round($totalProfit, 2) : null,
+                'total_cost' => $profitAvailable ? round($totalCost, 2) : null,
+                'overall_percent_on_cost' => $overallProfitPercent !== null ? round($overallProfitPercent, 2) : null,
+            ],
         ]);
     }
 

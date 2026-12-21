@@ -9,6 +9,7 @@ use App\Models\invoice;
 use App\Models\customerinfo;
 use App\Models\item;
 use App\Models\salesitem;
+use App\Models\pricelist;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Support\UnitNormalizer;
@@ -146,6 +147,8 @@ class Invoicecontroller extends Controller
             'price' => (string) $row->price,
             'list_price' => $row->list_price !== null ? (string) $row->list_price : '',
             'discount_percent' => $row->discount_percent !== null ? (string) $row->discount_percent : '',
+            'price_list_id' => $row->price_list_id,
+            'historical_cost_price' => $row->cost_price_snapshot,
             'subtotal' => (string) $row->subtotal,
             'max_quantity' => $itemInfo ? ((float) $itemInfo->quantity + $currentQuantity) : null,
         ];
@@ -263,11 +266,13 @@ public function update($id, Request $req)
                     $data = new salesitem();
                     $data->invoiceid = $invoice->id;
                     $data->itemid = $value->product == "" ? null : $value->product;
+                    $data->price_list_id = !empty($value->price_list_id) ? (int) $value->price_list_id : null;
                     $data->unstockedname = $value->unstocked;
                     $data->date = $req->date;
                     $data->quantity = $value->quantity;
                     $data->unit = $value->unit;
                     $data->price = $value->price;
+                    $data->cost_price_snapshot = $this->costPriceForSaleRow($value);
                     $data->list_price = property_exists($value, 'list_price') && $value->list_price !== ''
                         ? $value->list_price
                         : null;
@@ -310,6 +315,20 @@ public function update($id, Request $req)
     }
 
     return redirect('/login');
+}
+
+private function costPriceForSaleRow($row): ?float
+{
+    if (property_exists($row, 'historical_cost_price') && $row->historical_cost_price !== null && $row->historical_cost_price !== '') {
+        return is_numeric($row->historical_cost_price) ? (float) $row->historical_cost_price : null;
+    }
+
+    if (!empty($row->price_list_id)) {
+        $cost = pricelist::whereKey((int) $row->price_list_id)->value('costprice');
+        return $cost !== null ? (float) $cost : null;
+    }
+
+    return null;
 }
 
 }
