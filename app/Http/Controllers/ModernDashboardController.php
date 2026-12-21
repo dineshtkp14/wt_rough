@@ -373,6 +373,10 @@ class ModernDashboardController extends Controller
                 $lineProfit = $unitCost === null
                     ? null
                     : $netLineSales - ((float) $unitCost * $quantity);
+                $lineCost = $unitCost === null ? null : (float) $unitCost * $quantity;
+                $lineProfitPercent = $lineCost !== null && $lineCost > 0
+                    ? ($lineProfit / $lineCost) * 100
+                    : null;
 
                 if ($lineProfit !== null) {
                     $matchedLineCount++;
@@ -391,6 +395,7 @@ class ModernDashboardController extends Controller
                     'subtotal' => $netLineSales,
                     'discount_percent' => $discountPercent !== null ? round($discountPercent, 2) : null,
                     'net_profit' => $lineProfit,
+                    'profit_percent' => $lineProfitPercent !== null ? round($lineProfitPercent, 2) : null,
                 ];
             });
 

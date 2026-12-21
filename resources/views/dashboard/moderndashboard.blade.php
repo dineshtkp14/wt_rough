@@ -1204,6 +1204,7 @@
                 invoiceHtml += '<th>Amount</th>';
                 invoiceHtml += '<th class="profit-column">Cost Price</th>';
                 invoiceHtml += '<th class="profit-column">Net Profit</th>';
+                invoiceHtml += '<th class="profit-column">Profit %</th>';
                 invoiceHtml += '</tr></thead>';
                 invoiceHtml += '<tbody>';
 
@@ -1223,6 +1224,7 @@
                     invoiceHtml += '<td>' + formatNpr(item.subtotal) + '</td>';
                     invoiceHtml += '<td class="profit-column">' + (item.cost_price === null || item.cost_price === undefined ? 'N/A' : formatNpr(item.cost_price)) + '</td>';
                     invoiceHtml += '<td class="profit-column">' + (item.net_profit === null || item.net_profit === undefined ? 'N/A' : formatNpr(item.net_profit)) + '</td>';
+                    invoiceHtml += '<td class="profit-column">' + (item.profit_percent === null || item.profit_percent === undefined ? 'N/A' : Number(item.profit_percent).toFixed(2) + '%') + '</td>';
                     invoiceHtml += '</tr>';
                     sn++;
                 });
@@ -1231,23 +1233,23 @@
                 invoiceHtml += '<tr class="total-row">';
                 invoiceHtml += '<td colspan="3" class="text-right"><strong>Total Quantity:</strong></td>';
                 invoiceHtml += '<td><strong>' + (Number.isInteger(totalQuantity) ? totalQuantity : totalQuantity.toFixed(2)) + '</strong></td>';
-                invoiceHtml += '<td colspan="6"></td>';
+                invoiceHtml += '<td colspan="7"></td>';
                 invoiceHtml += '</tr>';
 
                 invoiceHtml += '<tr class="total-row">';
-                invoiceHtml += '<td colspan="8"></td>';
+                invoiceHtml += '<td colspan="9"></td>';
                 invoiceHtml += '<td class="text-right"><strong>Sub-Total:</strong></td>';
                 invoiceHtml += '<td><strong>' + parseFloat(data.subtotal || 0).toFixed(2) + '</strong></td>';
                 invoiceHtml += '</tr>';
 
                 invoiceHtml += '<tr class="total-row">';
-                invoiceHtml += '<td colspan="8"></td>';
+                invoiceHtml += '<td colspan="9"></td>';
                 invoiceHtml += '<td class="text-right"><strong>E-Discount:</strong></td>';
                 invoiceHtml += '<td><strong>' + parseFloat(data.discount || 0).toFixed(2) + '</strong></td>';
                 invoiceHtml += '</tr>';
 
                 invoiceHtml += '<tr class="total-row">';
-                invoiceHtml += '<td colspan="8" class="notes"><strong>Notes:</strong> ' + (data.notes || '') + '</td>';
+                invoiceHtml += '<td colspan="9" class="notes"><strong>Notes:</strong> ' + (data.notes || '') + '</td>';
                 invoiceHtml += '<td class="text-right"><strong>Total Amount:</strong></td>';
                 invoiceHtml += '<td><strong>' + parseFloat(data.total || 0).toFixed(2) + '</strong></td>';
                 invoiceHtml += '</tr>';
