@@ -1199,6 +1199,7 @@
                 invoiceHtml += '<th>ITEM Name</th>';
                 invoiceHtml += '<th>Quantity</th>';
                 invoiceHtml += '<th class="profit-column">Cost Price</th>';
+                invoiceHtml += '<th>MRP</th>';
                 invoiceHtml += '<th>Sold Price</th>';
                 invoiceHtml += '<th>Amount</th>';
                 invoiceHtml += '<th class="profit-column">Net Profit</th>';
@@ -1216,6 +1217,7 @@
                     invoiceHtml += '<td>' + (item.item_name || '') + '</td>';
                     invoiceHtml += '<td>' + (item.quantity || '') + (item.unit ? ' ' + String(item.unit).toLowerCase() : '') + '</td>';
                     invoiceHtml += '<td class="profit-column">' + (item.cost_price === null || item.cost_price === undefined ? 'N/A' : formatNpr(item.cost_price)) + '</td>';
+                    invoiceHtml += '<td>' + (item.mrp === null || item.mrp === undefined ? 'N/A' : formatNpr(item.mrp)) + '</td>';
                     invoiceHtml += '<td>' + formatNpr(item.price) + '</td>';
                     invoiceHtml += '<td>' + formatNpr(item.subtotal) + '</td>';
                     invoiceHtml += '<td class="profit-column">' + (item.net_profit === null || item.net_profit === undefined ? 'N/A' : formatNpr(item.net_profit)) + '</td>';

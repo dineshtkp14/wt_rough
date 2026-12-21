@@ -364,6 +364,9 @@ class ModernDashboardController extends Controller
                 $quantity = (float) ($si->quantity ?? 0);
                 $priceList = $this->matchPriceListForInvoiceLine($si);
                 $unitCost = $priceList?->costprice;
+                $mrp = $si->list_price !== null
+                    ? $si->list_price
+                    : ($si->item?->mrp ?? $priceList?->saleprice);
                 $lineProfit = $unitCost === null
                     ? null
                     : $netLineSales - ((float) $unitCost * $quantity);
@@ -377,7 +380,7 @@ class ModernDashboardController extends Controller
                 return [
                     'item_id' => $si->itemid,
                     'item_name' => $si->item ? $si->item->itemsname : $si->unstockedname,
-                    'mrp' => $si->mrp,
+                    'mrp' => $mrp,
                     'quantity' => $quantity,
                     'unit' => $si->unit,
                     'price' => $si->price,
