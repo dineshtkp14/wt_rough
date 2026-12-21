@@ -367,6 +367,9 @@ class ModernDashboardController extends Controller
                 $mrp = $si->list_price !== null
                     ? $si->list_price
                     : ($si->item?->mrp ?? $priceList?->saleprice);
+                $discountPercent = $mrp !== null && (float) $mrp > 0 && $quantity > 0
+                    ? (((float) $mrp * $quantity - $netLineSales) / ((float) $mrp * $quantity)) * 100
+                    : null;
                 $lineProfit = $unitCost === null
                     ? null
                     : $netLineSales - ((float) $unitCost * $quantity);
@@ -386,6 +389,7 @@ class ModernDashboardController extends Controller
                     'price' => $si->price,
                     'cost_price' => $unitCost,
                     'subtotal' => $netLineSales,
+                    'discount_percent' => $discountPercent !== null ? round($discountPercent, 2) : null,
                     'net_profit' => $lineProfit,
                 ];
             });
