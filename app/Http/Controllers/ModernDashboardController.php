@@ -20,6 +20,7 @@ use App\Models\salesitem;
 use App\Models\BackupInvoice;
 use App\Models\BackupSalesItem;
 use App\Models\Trackinvoice;
+use App\Models\pricelist;
 use App\Support\NepaliDate;
 use App\Models\User;
 
@@ -348,31 +349,29 @@ class ModernDashboardController extends Controller
 
         $invoiceSubtotal = (float) ($invoice->subtotal ?? 0);
         $invoiceDiscount = max(0, (float) ($invoice->discount ?? 0));
-        $totalCost = 0.0;
-        $totalProfit = 0.0;
-        $hasUnavailableCost = false;
+        $totalMatchedCost = 0.0;
+        $totalNetProfit = 0.0;
+        $matchedLineCount = 0;
 
-        $items = $salesRows->map(function($si) use ($invoiceSubtotal, $invoiceDiscount, &$totalCost, &$totalProfit, &$hasUnavailableCost) {
+        $items = $salesRows->map(function($si) use ($invoiceSubtotal, $invoiceDiscount, &$totalMatchedCost, &$totalNetProfit, &$matchedLineCount) {
                 $lineSubtotal = (float) ($si->subtotal ?? 0);
-                // Allocate the invoice-wide discount once, proportionally to
-                // each line. This keeps the displayed amounts equal to the
-                // invoice total without changing any stored invoice values.
+                // Invoice-level discount is allocated once, proportionally to
+                // each line, while line discounts are already in subtotal.
                 $discountShare = $invoiceSubtotal > 0
                     ? $invoiceDiscount * ($lineSubtotal / $invoiceSubtotal)
                     : 0.0;
-                $amount = round($lineSubtotal - $discountShare, 2);
+                $netLineSales = round($lineSubtotal - $discountShare, 2);
                 $quantity = (float) ($si->quantity ?? 0);
-                $costPrice = $si->cost_price_snapshot !== null
-                    ? (float) $si->cost_price_snapshot
-                    : null;
-                $lineCost = $costPrice === null ? null : $quantity * $costPrice;
-                $lineProfit = $lineCost === null ? null : $amount - $lineCost;
+                $priceList = $this->matchPriceListForInvoiceLine($si);
+                $unitCost = $priceList?->costprice;
+                $lineProfit = $unitCost === null
+                    ? null
+                    : $netLineSales - ((float) $unitCost * $quantity);
 
-                if ($lineCost === null) {
-                    $hasUnavailableCost = true;
-                } else {
-                    $totalCost += $lineCost;
-                    $totalProfit += $lineProfit;
+                if ($lineProfit !== null) {
+                    $matchedLineCount++;
+                    $totalMatchedCost += (float) $unitCost * $quantity;
+                    $totalNetProfit += $lineProfit;
                 }
 
                 return [
@@ -382,15 +381,13 @@ class ModernDashboardController extends Controller
                     'quantity' => $quantity,
                     'unit' => $si->unit,
                     'price' => $si->price,
-                    'subtotal' => $amount,
-                    'cost_price' => $costPrice,
+                    'subtotal' => $netLineSales,
                     'net_profit' => $lineProfit,
                 ];
             });
 
-        $profitAvailable = !$hasUnavailableCost;
-        $overallProfitPercent = $profitAvailable && $totalCost > 0
-            ? ($totalProfit / $totalCost) * 100
+        $overallProfitPercent = $matchedLineCount > 0 && $totalMatchedCost > 0
+            ? ($totalNetProfit / $totalMatchedCost) * 100
             : null;
 
         $isPaid = ($invoice->inv_type === 'cash') || customerledgerdetails::where('invoiceid', $invoiceId)->where('credit', '>', 0)->exists();
@@ -417,12 +414,61 @@ class ModernDashboardController extends Controller
             ],
             'items' => $items,
             'profit' => [
-                'available' => $profitAvailable,
-                'total_profit' => $profitAvailable ? round($totalProfit, 2) : null,
-                'total_cost' => $profitAvailable ? round($totalCost, 2) : null,
+                'total_net_profit' => $matchedLineCount > 0 ? round($totalNetProfit, 2) : null,
+                'total_matched_cost' => $matchedLineCount > 0 ? round($totalMatchedCost, 2) : null,
                 'overall_percent_on_cost' => $overallProfitPercent !== null ? round($overallProfitPercent, 2) : null,
+                'matched_line_count' => $matchedLineCount,
+                'total_line_count' => $salesRows->count(),
             ],
         ]);
+    }
+
+    private function matchPriceListForInvoiceLine(salesitem $salesItem): ?pricelist
+    {
+        // Newer sales rows retain the exact Price List link selected at sale time.
+        if (Schema::hasColumn('salesitems', 'price_list_id') && $salesItem->price_list_id) {
+            $linkedPriceList = pricelist::find($salesItem->price_list_id);
+            if ($linkedPriceList) return $linkedPriceList;
+        }
+
+        $item = $salesItem->item;
+        $priceListColumns = ['item_id', 'product_id', 'itemid', 'productid', 'sku', 'item_sku', 'product_sku', 'itemcode', 'code'];
+        $salesColumns = Schema::getColumnListing('salesitems');
+        $itemColumns = Schema::getColumnListing('items');
+        $availableSalesColumns = array_flip($salesColumns);
+        $availableItemColumns = array_flip($itemColumns);
+
+        foreach (['item_id', 'product_id', 'itemid', 'productid'] as $column) {
+            $value = $column === 'item_id' || $column === 'product_id'
+                ? $salesItem->itemid
+                : ($availableSalesColumns[$column] ?? false ? $salesItem->{$column} : null);
+            if ($value === null || $value === '') continue;
+            foreach ($priceListColumns as $priceListColumn) {
+                if (Schema::hasColumn('pricelists', $priceListColumn)) {
+                    $matches = pricelist::where($priceListColumn, $value)->get();
+                    if ($matches->count() === 1) return $matches->first();
+                }
+            }
+        }
+
+        foreach (['sku', 'item_sku', 'product_sku', 'itemcode', 'code'] as $column) {
+            $value = $availableSalesColumns[$column] ?? false
+                ? $salesItem->{$column}
+                : ($item && ($availableItemColumns[$column] ?? false) ? $item->{$column} : null);
+            if ($value === null || trim((string) $value) === '') continue;
+            foreach (['sku', 'item_sku', 'product_sku', 'itemcode', 'code'] as $priceListColumn) {
+                if (Schema::hasColumn('pricelists', $priceListColumn)) {
+                    $matches = pricelist::where($priceListColumn, trim((string) $value))->get();
+                    if ($matches->count() === 1) return $matches->first();
+                }
+            }
+        }
+
+        $itemName = trim((string) ($item?->itemsname ?? $salesItem->unstockedname ?? ''));
+        if ($itemName === '') return null;
+        $matches = pricelist::whereRaw('LOWER(TRIM(itemname)) = ?', [mb_strtolower($itemName)])->get();
+
+        return $matches->count() === 1 ? $matches->first() : null;
     }
 
     public function getCreditNoteData(Request $req)
