@@ -333,7 +333,10 @@ class ModernDashboardController extends Controller
 
     public function getInvoiceData(Request $req)
     {
-        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403);
+        // This endpoint is also used by the customer ledger's ordinary
+        // invoice viewer. Keep that viewer available, but only serialize
+        // cost/profit fields for an authenticated administrator.
+        $isAdmin = auth()->check() && auth()->user()->isAdmin();
 
         $invoiceId = $req->query('invoiceid');
 
@@ -353,7 +356,7 @@ class ModernDashboardController extends Controller
         $totalNetProfit = 0.0;
         $matchedLineCount = 0;
 
-        $items = $salesRows->map(function($si) use ($invoiceSubtotal, $invoiceDiscount, &$totalMatchedCost, &$totalNetProfit, &$matchedLineCount) {
+        $items = $salesRows->map(function($si) use ($invoiceSubtotal, $invoiceDiscount, $isAdmin, &$totalMatchedCost, &$totalNetProfit, &$matchedLineCount) {
                 $lineSubtotal = (float) ($si->subtotal ?? 0);
                 // Invoice-level discount is allocated once, proportionally to
                 // each line, while line discounts are already in subtotal.
@@ -384,19 +387,24 @@ class ModernDashboardController extends Controller
                     $totalNetProfit += $lineProfit;
                 }
 
-                return [
+                $row = [
                     'item_id' => $si->itemid,
                     'item_name' => $si->item ? $si->item->itemsname : $si->unstockedname,
-                    'mrp' => $mrp,
                     'quantity' => $quantity,
                     'unit' => $si->unit,
                     'price' => $si->price,
-                    'cost_price' => $unitCost,
-                    'subtotal' => $netLineSales,
-                    'discount_percent' => $discountPercent !== null ? round($discountPercent, 2) : null,
-                    'net_profit' => $lineProfit,
-                    'profit_percent' => $lineProfitPercent !== null ? round($lineProfitPercent, 2) : null,
+                    'subtotal' => $isAdmin ? $netLineSales : $si->subtotal,
                 ];
+
+                if ($isAdmin) {
+                    $row['mrp'] = $mrp;
+                    $row['cost_price'] = $unitCost;
+                    $row['discount_percent'] = $discountPercent !== null ? round($discountPercent, 2) : null;
+                    $row['net_profit'] = $lineProfit;
+                    $row['profit_percent'] = $lineProfitPercent !== null ? round($lineProfitPercent, 2) : null;
+                }
+
+                return $row;
             });
 
         // The dashboard percentage is the invoice profit margin: profit as a
@@ -408,7 +416,7 @@ class ModernDashboardController extends Controller
 
         $isPaid = ($invoice->inv_type === 'cash') || customerledgerdetails::where('invoiceid', $invoiceId)->where('credit', '>', 0)->exists();
 
-        return response()->json([
+        $response = [
             'invoice_id' => $invoice->id,
             'invoice_no' => $invoice->visible_invoice_no,
             'type' => $invoice->inv_type,
@@ -429,14 +437,19 @@ class ModernDashboardController extends Controller
                 'email' => $invoice->customer ? $invoice->customer->email : null,
             ],
             'items' => $items,
-            'profit' => [
+        ];
+
+        if ($isAdmin) {
+            $response['profit'] = [
                 'total_net_profit' => $matchedLineCount > 0 ? round($totalNetProfit, 2) : null,
                 'total_matched_cost' => $matchedLineCount > 0 ? round($totalMatchedCost, 2) : null,
                 'overall_percent_on_cost' => $overallProfitPercent !== null ? round($overallProfitPercent, 2) : null,
                 'matched_line_count' => $matchedLineCount,
                 'total_line_count' => $salesRows->count(),
-            ],
-        ]);
+            ];
+        }
+
+        return response()->json($response);
     }
 
     private function matchPriceListForInvoiceLine(salesitem $salesItem): ?pricelist
