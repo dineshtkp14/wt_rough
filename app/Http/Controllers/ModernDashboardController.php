@@ -381,6 +381,7 @@ class ModernDashboardController extends Controller
                     'quantity' => $quantity,
                     'unit' => $si->unit,
                     'price' => $si->price,
+                    'cost_price' => $unitCost,
                     'subtotal' => $netLineSales,
                     'net_profit' => $lineProfit,
                 ];

@@ -909,6 +909,11 @@
         font-weight: 600;
     }
 
+    .invoice-display .profit-column {
+        background: #0b2a4a;
+        color: #fff;
+    }
+
     .invoice-display .text-right {
         text-align: right;
     }
@@ -1193,10 +1198,10 @@
                 invoiceHtml += '<th>ITEM ID</th>';
                 invoiceHtml += '<th>ITEM Name</th>';
                 invoiceHtml += '<th>Quantity</th>';
-                invoiceHtml += '<th>Unit</th>';
+                invoiceHtml += '<th class="profit-column">Cost Price</th>';
                 invoiceHtml += '<th>Sold Price</th>';
                 invoiceHtml += '<th>Amount</th>';
-                invoiceHtml += '<th>Net Profit</th>';
+                invoiceHtml += '<th class="profit-column">Net Profit</th>';
                 invoiceHtml += '</tr></thead>';
                 invoiceHtml += '<tbody>';
 
@@ -1209,11 +1214,11 @@
                     invoiceHtml += '<td>' + sn + '</td>';
                     invoiceHtml += '<td>' + (item.item_id || '') + '</td>';
                     invoiceHtml += '<td>' + (item.item_name || '') + '</td>';
-                    invoiceHtml += '<td>' + (item.quantity || '') + '</td>';
-                    invoiceHtml += '<td>' + (item.unit || '') + '</td>';
+                    invoiceHtml += '<td>' + (item.quantity || '') + (item.unit ? ' ' + String(item.unit).toLowerCase() : '') + '</td>';
+                    invoiceHtml += '<td class="profit-column">' + (item.cost_price === null || item.cost_price === undefined ? 'N/A' : formatNpr(item.cost_price)) + '</td>';
                     invoiceHtml += '<td>' + formatNpr(item.price) + '</td>';
                     invoiceHtml += '<td>' + formatNpr(item.subtotal) + '</td>';
-                    invoiceHtml += '<td>' + (item.net_profit === null || item.net_profit === undefined ? 'N/A' : formatNpr(item.net_profit)) + '</td>';
+                    invoiceHtml += '<td class="profit-column">' + (item.net_profit === null || item.net_profit === undefined ? 'N/A' : formatNpr(item.net_profit)) + '</td>';
                     invoiceHtml += '</tr>';
                     sn++;
                 });
