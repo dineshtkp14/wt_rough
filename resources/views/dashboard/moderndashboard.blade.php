@@ -1258,7 +1258,7 @@
                 const totalLines = data.profit ? data.profit.total_line_count : 0;
                 invoiceHtml += '<div style="margin-top:16px;padding:14px 16px;background:#fff7ed;border:1px solid #fdba74;border-left:5px solid #f97316;border-radius:8px;display:flex;gap:28px;flex-wrap:wrap;">';
                 invoiceHtml += '<div><strong>Total Net Profit:</strong> ' + (data.profit && data.profit.total_net_profit !== null ? formatNpr(data.profit.total_net_profit) : 'N/A') + '</div>';
-                invoiceHtml += '<div><strong>Overall Profit % on Cost:</strong> ' + (data.profit && data.profit.overall_percent_on_cost !== null ? Number(data.profit.overall_percent_on_cost).toFixed(2) + '%' : 'N/A') + '</div>';
+                invoiceHtml += '<div><strong>Overall Profit %:</strong> ' + (data.profit && data.profit.overall_percent_on_cost !== null ? Number(data.profit.overall_percent_on_cost).toFixed(2) + '%' : 'N/A') + '</div>';
                 invoiceHtml += '<div><strong>Included lines:</strong> ' + matchedLines + ' of ' + totalLines + '</div>';
                 invoiceHtml += '</div>';
 

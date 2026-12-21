@@ -394,8 +394,11 @@ class ModernDashboardController extends Controller
                 ];
             });
 
-        $overallProfitPercent = $matchedLineCount > 0 && $totalMatchedCost > 0
-            ? ($totalNetProfit / $totalMatchedCost) * 100
+        // The dashboard percentage is the invoice profit margin: profit as a
+        // percentage of the invoice's net sales total. Line profit and cost
+        // totals remain based only on matched Price List items.
+        $overallProfitPercent = $matchedLineCount > 0 && (float) $invoice->total > 0
+            ? ($totalNetProfit / (float) $invoice->total) * 100
             : null;
 
         $isPaid = ($invoice->inv_type === 'cash') || customerledgerdetails::where('invoiceid', $invoiceId)->where('credit', '>', 0)->exists();
