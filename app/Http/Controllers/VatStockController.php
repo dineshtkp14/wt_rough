@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 use App\Models\VatFirm;
 use App\Models\VatStock;
 use App\Models\VatStockMovement;
+use App\Models\ItemCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Support\UnitNormalizer;
@@ -110,13 +111,15 @@ class VatStockController extends Controller
     }
     public function edit(VatStock $stock){
         abort_unless((int)$stock->firm_id === (int)session('vat_firm_id'), 404);
-        return view('vat-system.stock.edit', compact('stock'));
+        $categories=ItemCategory::orderBy('name')->get();
+        return view('vat-system.stock.edit', compact('stock','categories'));
     }
     public function update(Request $request, VatStock $stock){
         $request->merge(['unit'=>UnitNormalizer::normalize($request->input('unit'))]);
         abort_unless((int)$stock->firm_id === (int)session('vat_firm_id'), 404);
         $data=$request->validate([
             'item_name'=>'required|string|max:200',
+            'category_id'=>'nullable|integer|exists:item_categories,id',
             'hs_code'=>'nullable|string|max:50',
             'unit'=>'required|string|max:30',
             'purchase_rate'=>'nullable|numeric|min:0',
@@ -127,6 +130,7 @@ class VatStockController extends Controller
         ]);
         $before=[
             'Item name'=>(string)$stock->item_name,
+            'Category'=>(string)($stock->category?->name ?? ''),
             'HSN code'=>(string)($stock->hs_code??''),
             'Unit'=>(string)$stock->unit,
             'Purchase rate'=>(string)$stock->purchase_rate,
@@ -137,6 +141,7 @@ class VatStockController extends Controller
         ];
         $after=[
             'Item name'=>trim($data['item_name']),
+            'Category'=>(string)(ItemCategory::find($data['category_id'] ?? null)?->name ?? ''),
             'HSN code'=>trim((string)($data['hs_code']??'')),
             'Unit'=>trim($data['unit']),
             'Purchase rate'=>(string)($data['purchase_rate']??0),
@@ -151,6 +156,7 @@ class VatStockController extends Controller
         }
         $stock->update([
             'item_name'=>$after['Item name'],
+            'category_id'=>$data['category_id'] ?? null,
             'hs_code'=>$after['HSN code'] ?: null,
             'unit'=>$after['Unit'],
             'purchase_rate'=>(float)($data['purchase_rate']??0),
@@ -203,7 +209,7 @@ class VatStockController extends Controller
         });
         return redirect()->route('vat-system.stock.opening.create')->with('success','Opening stock deleted successfully.');
     }
-    public function index(Request $request){$firm=VatFirm::find(session('vat_firm_id'));if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);$query=$this->stockQuery($request,$firm->id);$valuationStocks=(clone $query)->get(['quantity','actual_cost_price','purchase_rate']);$inventoryValue=$valuationStocks->sum(fn($s)=>max(0,(float)$s->quantity)*(float)($s->actual_cost_price ?? $s->purchase_rate));$stocks=$query->paginate(20)->withQueryString();if($request->expectsJson())return response()->json(['total'=>$stocks->total(),'inventory_value'=>(float)$inventoryValue,'items'=>$stocks->getCollection()->map(fn($s)=>['id'=>$s->id,'item_name'=>$s->item_name,'hs_code'=>$s->hs_code,'unit'=>$s->unit,'quantity'=>(float)$s->quantity,'purchase_rate'=>(float)$s->purchase_rate,'actual_cost_price'=>(float)($s->actual_cost_price ?? $s->purchase_rate),'stock_value'=>max(0,(float)$s->quantity)*(float)($s->actual_cost_price ?? $s->purchase_rate),'sale_rate'=>(float)$s->sale_rate,'reorder_level'=>(float)$s->reorder_level,'has_opening_stock'=>(bool)$s->has_opening_stock])]);return view('vat-system.stock.index',compact('stocks','firm','inventoryValue'));}
+    public function index(Request $request){$firm=VatFirm::find(session('vat_firm_id'));if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);$query=$this->stockQuery($request,$firm->id);$valuationStocks=(clone $query)->get(['quantity','actual_cost_price','purchase_rate']);$inventoryValue=$valuationStocks->sum(fn($s)=>max(0,(float)$s->quantity)*(float)($s->actual_cost_price ?? $s->purchase_rate));$stocks=$query->paginate(20)->withQueryString();$categories=ItemCategory::orderBy('name')->get();if($request->expectsJson())return response()->json(['total'=>$stocks->total(),'inventory_value'=>(float)$inventoryValue,'items'=>$stocks->getCollection()->map(fn($s)=>['id'=>$s->id,'item_name'=>$s->item_name,'hs_code'=>$s->hs_code,'unit'=>$s->unit,'quantity'=>(float)$s->quantity,'purchase_rate'=>(float)$s->purchase_rate,'actual_cost_price'=>(float)($s->actual_cost_price ?? $s->purchase_rate),'stock_value'=>max(0,(float)$s->quantity)*(float)($s->actual_cost_price ?? $s->purchase_rate),'sale_rate'=>(float)$s->sale_rate,'reorder_level'=>(float)$s->reorder_level,'has_opening_stock'=>(bool)$s->has_opening_stock])]);return view('vat-system.stock.index',compact('stocks','firm','inventoryValue','categories'));}
     public function exportPdf(Request $request){$firm=VatFirm::find(session('vat_firm_id'));if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);$stocks=$this->stockExportQuery($request,$firm->id);return Pdf::loadView('vat-system.stock.pdf',compact('stocks','firm'))->setPaper('a4','landscape')->download('vat-stock-'.$firm->id.'.pdf');}
     public function exportExcel(Request $request){$firm=VatFirm::find(session('vat_firm_id'));if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);$stocks=$this->stockExportQuery($request,$firm->id);$html=view('vat-system.stock.excel',compact('stocks','firm'))->render();return response($html,200,['Content-Type'=>'application/vnd.ms-excel; charset=UTF-8','Content-Disposition'=>'attachment; filename="vat-stock-'.$firm->id.'.xls"']);}
     public function adjust(Request $request,VatStock $stock){abort_unless((int)$stock->firm_id===(int)session('vat_firm_id'),404);$data=$request->validate(['type'=>'required|in:in,out','quantity'=>'required|numeric|gt:0','rate'=>'nullable|numeric|min:0','notes'=>'nullable|string|max:500']);if($data['type']==='out'&&$stock->quantity<$data['quantity'])return back()->withErrors(['quantity'=>'Insufficient stock. Available: '.$stock->quantity]);DB::transaction(function()use($stock,$data){$qty=(float)$data['quantity'];$before=(float)$stock->quantity;$after=$before+($data['type']==='in'?$qty:-$qty);$updates=['quantity'=>$after];if($data['type']==='in'&&$after>0){$old=(float)($stock->actual_cost_price??$stock->purchase_rate??0);$rate=(float)($data['rate']??0);$updates['actual_cost_price']=round((($before*$old)+($qty*$rate))/$after,2);}$stock->update($updates);$stock->movements()->create(['movement_type'=>$data['type']==='out'?'adjustment_out':'adjustment_in','quantity'=>$qty,'rate'=>$data['rate']??0,'reference'=>'Manual adjustment','notes'=>$data['notes']??null,'user_email'=>session('user_email')?:auth()->user()?->email,'quantity_before'=>$before,'quantity_after'=>$after]);});return back()->with('success','Stock adjustment saved and recorded.');}
@@ -236,5 +242,5 @@ class VatStockController extends Controller
             $stock->last_movement_type=$last?->movement_type;
         });
     }
-    private function stockQuery(Request $request,int $firmId){$sort=$request->query('sort','newest')==='oldest'?'asc':'desc';$search=trim((string)$request->query('search'));return VatStock::where('firm_id',$firmId)->withExists(['movements as has_opening_stock'=>fn($q)=>$q->where('movement_type','opening_stock')])->when($search!=='',function($q)use($search){if($search==='-')$q->where('quantity','<',0);else $q->where('item_name','like','%'.$search.'%');})->when($request->query('status')==='out',fn($q)=>$q->where('quantity','<=',0))->when($request->query('status')==='low',fn($q)=>$q->where(fn($low)=>$low->where('quantity','<',0)->orWhere(fn($normal)=>$normal->where('reorder_level','>',0)->whereColumn('quantity','<=','reorder_level'))))->when($request->query('status')==='opening',fn($q)=>$q->whereHas('movements',fn($movement)=>$movement->where('movement_type','opening_stock')))->orderBy('created_at',$sort)->orderBy('id',$sort);}
+    private function stockQuery(Request $request,int $firmId){$sort=$request->query('sort','newest')==='oldest'?'asc':'desc';$search=trim((string)$request->query('search'));return VatStock::where('firm_id',$firmId)->withExists(['movements as has_opening_stock'=>fn($q)=>$q->where('movement_type','opening_stock')])->when($search!=='',function($q)use($search){if($search==='-')$q->where('quantity','<',0);else $q->where('item_name','like','%'.$search.'%');})->when($request->filled('category'),fn($q)=>$q->where('category_id',(int)$request->query('category')))->when($request->query('status')==='out',fn($q)=>$q->where('quantity','<=',0))->when($request->query('status')==='low',fn($q)=>$q->where(fn($low)=>$low->where('quantity','<',0)->orWhere(fn($normal)=>$normal->where('reorder_level','>',0)->whereColumn('quantity','<=','reorder_level'))))->when($request->query('status')==='opening',fn($q)=>$q->whereHas('movements',fn($movement)=>$movement->where('movement_type','opening_stock')))->orderBy('created_at',$sort)->orderBy('id',$sort);}
 }

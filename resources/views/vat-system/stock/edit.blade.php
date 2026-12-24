@@ -13,6 +13,7 @@
             <form method="post" action="{{ route('vat-system.stock.update',$stock) }}" class="row g-3">
                 @csrf @method('PUT')
                 <div class="col-md-6"><label class="form-label fw-bold">Item Name *</label><input name="item_name" class="form-control" value="{{ old('item_name',$stock->item_name) }}" required></div>
+                <div class="col-md-3"><label class="form-label fw-bold">Category</label><select name="category_id" class="form-select"><option value="">Uncategorized</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected((string)old('category_id',$stock->category_id) === (string)$category->id)>{{ $category->name }}</option>@endforeach</select></div>
                 <div class="col-md-3"><label class="form-label fw-bold">HSN Code</label><input name="hs_code" class="form-control" value="{{ old('hs_code',$stock->hs_code) }}"></div>
                 <div class="col-md-3"><label class="form-label fw-bold">Unit *</label><input name="unit" class="form-control" value="{{ old('unit',$stock->unit) }}" required></div>
                 <div class="col-md-3"><label class="form-label fw-bold">Available Quantity</label><input class="form-control" value="{{ number_format($stock->quantity,3) }}" readonly></div>

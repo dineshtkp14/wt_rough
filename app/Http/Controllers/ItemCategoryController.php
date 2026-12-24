@@ -10,7 +10,7 @@ class ItemCategoryController extends Controller
 {
     public function index()
     {
-        return view('item-categories.index', ['categories' => ItemCategory::withCount('priceItems')->orderBy('name')->get()]);
+        return view('item-categories.index', ['categories' => ItemCategory::withCount(['priceItems', 'vatStocks'])->orderBy('name')->get()]);
     }
 
     public function store(Request $request)
@@ -40,7 +40,7 @@ class ItemCategoryController extends Controller
 
     public function destroy(ItemCategory $category)
     {
-        if ($category->priceItems()->exists()) return back()->with('error', 'This category is linked to products and cannot be deleted.');
+        if ($category->priceItems()->exists() || $category->vatStocks()->exists()) return back()->with('error', 'This category is linked to products or VAT stock and cannot be deleted.');
         $category->delete();
         return back()->with('success', 'Category deleted successfully.');
     }

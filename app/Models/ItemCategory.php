@@ -12,4 +12,9 @@ class ItemCategory extends Model
     {
         return $this->hasMany(pricelist::class, 'category_id');
     }
+
+    public function vatStocks()
+    {
+        return $this->hasMany(VatStock::class, 'category_id');
+    }
 }
