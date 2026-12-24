@@ -29,6 +29,7 @@ use App\Http\Controllers\CashReceiptController;
 use App\Http\Controllers\ChequeDepositController;
 use App\Http\Controllers\DateConversionController;
 use App\Http\Controllers\FiscalDisplaySettingsController;
+use App\Http\Controllers\VatStockPermissionController;
 
 
 
@@ -508,6 +509,9 @@ Route::get('/billno',[CustomerLedgerHistroy::class,'returnBillsDEtailsByInvoicei
 Route::post('/admin/fiscal-display-mode', [FiscalDisplaySettingsController::class, 'update'])
     ->middleware('auth')
     ->name('admin.fiscal-display-mode');
+Route::post('/admin/vat-stock-edit-delete', [VatStockPermissionController::class, 'update'])
+    ->middleware('auth')
+    ->name('admin.vat-stock-edit-delete');
 Route::get('/api/invoice-data',[ModernDashboardController::class,'getInvoiceData'])
     ->middleware('auth')
     ->name('api.invoice.data');

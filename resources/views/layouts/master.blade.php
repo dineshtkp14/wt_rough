@@ -649,6 +649,19 @@
                         </div>
                     </li>
 
+                    <!-- User VAT Stock Permissions -->
+                    <li class="nav-item stock-permission-toggle">
+                        <form method="POST" action="{{ route('admin.vat-stock-edit-delete') }}" class="nav-toggle-form">
+                            @csrf
+                            <input type="hidden" name="enabled" value="{{ \App\Support\VatStockPermission::usersCanEditDelete() ? '0' : '1' }}">
+                            <button type="submit" class="nav-toggle" title="Toggle user VAT stock edit and delete permissions">
+                                <i class="fas fa-user-shield"></i>
+                                <span>User Stock Edit &amp; Delete: {{ \App\Support\VatStockPermission::usersCanEditDelete() ? 'ON' : 'OFF' }}</span>
+                                <i class="fa-solid fa-toggle-{{ \App\Support\VatStockPermission::usersCanEditDelete() ? 'on' : 'off' }}"></i>
+                            </button>
+                        </form>
+                    </li>
+
                     <!-- Divider -->
                     <li class="nav-divider"></li>
 
