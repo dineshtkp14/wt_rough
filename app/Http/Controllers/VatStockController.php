@@ -42,9 +42,11 @@ class VatStockController extends Controller
                 $before=(float)($stock->exists?$stock->quantity:0);
                 $qty=(float)$entry['quantity'];
                 $purchaseRate=$entry['purchase_rate'] !== null ? (float)$entry['purchase_rate'] : (float)($stock->purchase_rate ?? 0);
+                $oldActualCost=(float)($stock->actual_cost_price ?? $stock->purchase_rate ?? 0);
+                $actualCost=$before+$qty>0 ? (($before*$oldActualCost)+($qty*$purchaseRate))/($before+$qty) : 0;
                 $stock->fill([
                     'firm_id'=>$firm->id,'item_name'=>trim($entry['item_name']),'hs_code'=>trim((string)($entry['hs_code']??'')) ?: ($stock->hs_code ?? null),'unit'=>trim($entry['unit']),
-                    'quantity'=>$before+$qty,'purchase_rate'=>$purchaseRate,
+                    'quantity'=>$before+$qty,'purchase_rate'=>$purchaseRate,'actual_cost_price'=>round($actualCost,2),
                     'sale_rate'=>$entry['sale_rate'] !== null ? (float)$entry['sale_rate'] : (float)($stock->sale_rate ?? 0),
                     'reorder_level'=>$entry['reorder_level'] !== null ? (float)$entry['reorder_level'] : (float)($stock->reorder_level ?? 0),
                     'notes'=>$entry['notes']??null,
@@ -91,6 +93,7 @@ class VatStockController extends Controller
                 'unit'=>trim($data['unit']),
                 'quantity'=>$after,
                 'purchase_rate'=>(float)($data['purchase_rate']??0),
+                'actual_cost_price'=>(float)($data['purchase_rate']??0),
                 'sale_rate'=>(float)($data['sale_rate']??0),
                 'reorder_level'=>(float)($data['reorder_level']??0),
                 'notes'=>$data['notes']??null,
@@ -117,6 +120,7 @@ class VatStockController extends Controller
             'hs_code'=>'nullable|string|max:50',
             'unit'=>'required|string|max:30',
             'purchase_rate'=>'nullable|numeric|min:0',
+            'actual_cost_price'=>'nullable|numeric|min:0',
             'sale_rate'=>'nullable|numeric|min:0',
             'reorder_level'=>'nullable|numeric|min:0',
             'notes'=>'nullable|string|max:500',
@@ -126,6 +130,7 @@ class VatStockController extends Controller
             'HSN code'=>(string)($stock->hs_code??''),
             'Unit'=>(string)$stock->unit,
             'Purchase rate'=>(string)$stock->purchase_rate,
+            'Actual cost price'=>(string)($stock->actual_cost_price ?? $stock->purchase_rate),
             'Sale rate'=>(string)$stock->sale_rate,
             'Reorder level'=>(string)$stock->reorder_level,
             'Notes'=>(string)($stock->notes??''),
@@ -135,6 +140,7 @@ class VatStockController extends Controller
             'HSN code'=>trim((string)($data['hs_code']??'')),
             'Unit'=>trim($data['unit']),
             'Purchase rate'=>(string)($data['purchase_rate']??0),
+            'Actual cost price'=>(string)($data['actual_cost_price']??0),
             'Sale rate'=>(string)($data['sale_rate']??0),
             'Reorder level'=>(string)($data['reorder_level']??0),
             'Notes'=>(string)($data['notes']??''),
@@ -148,6 +154,7 @@ class VatStockController extends Controller
             'hs_code'=>$after['HSN code'] ?: null,
             'unit'=>$after['Unit'],
             'purchase_rate'=>(float)($data['purchase_rate']??0),
+            'actual_cost_price'=>(float)($data['actual_cost_price'] ?? $stock->actual_cost_price ?? $stock->purchase_rate ?? 0),
             'sale_rate'=>(float)($data['sale_rate']??0),
             'reorder_level'=>(float)($data['reorder_level']??0),
             'notes'=>$data['notes']??null,
@@ -187,15 +194,19 @@ class VatStockController extends Controller
             if((float)$stock->quantity<(float)$movement->quantity){
                 abort(422,'This opening stock cannot be deleted because some of its quantity has already been used.');
             }
-            $stock->decrement('quantity',(float)$movement->quantity);
+            $before=(float)$stock->quantity;
+            $after=$before-(float)$movement->quantity;
+            $oldAverage=(float)($stock->actual_cost_price ?? $stock->purchase_rate ?? 0);
+            $openingValue=(float)$movement->quantity*(float)($movement->rate ?? 0);
+            $stock->update(['quantity'=>$after,'actual_cost_price'=>$after>0?round(max(0,(($before*$oldAverage)-$openingValue)/$after),2):0]);
             $movement->delete();
         });
         return redirect()->route('vat-system.stock.opening.create')->with('success','Opening stock deleted successfully.');
     }
-    public function index(Request $request){$firm=VatFirm::find(session('vat_firm_id'));if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);$query=$this->stockQuery($request,$firm->id);$stocks=$query->paginate(20)->withQueryString();if($request->expectsJson())return response()->json(['total'=>$stocks->total(),'items'=>$stocks->getCollection()->map(fn($s)=>['id'=>$s->id,'item_name'=>$s->item_name,'hs_code'=>$s->hs_code,'unit'=>$s->unit,'quantity'=>(float)$s->quantity,'purchase_rate'=>(float)$s->purchase_rate,'sale_rate'=>(float)$s->sale_rate,'reorder_level'=>(float)$s->reorder_level,'has_opening_stock'=>(bool)$s->has_opening_stock])]);return view('vat-system.stock.index',compact('stocks','firm'));}
+    public function index(Request $request){$firm=VatFirm::find(session('vat_firm_id'));if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);$query=$this->stockQuery($request,$firm->id);$valuationStocks=(clone $query)->get(['quantity','actual_cost_price','purchase_rate']);$inventoryValue=$valuationStocks->sum(fn($s)=>max(0,(float)$s->quantity)*(float)($s->actual_cost_price ?? $s->purchase_rate));$stocks=$query->paginate(20)->withQueryString();if($request->expectsJson())return response()->json(['total'=>$stocks->total(),'inventory_value'=>(float)$inventoryValue,'items'=>$stocks->getCollection()->map(fn($s)=>['id'=>$s->id,'item_name'=>$s->item_name,'hs_code'=>$s->hs_code,'unit'=>$s->unit,'quantity'=>(float)$s->quantity,'purchase_rate'=>(float)$s->purchase_rate,'actual_cost_price'=>(float)($s->actual_cost_price ?? $s->purchase_rate),'stock_value'=>max(0,(float)$s->quantity)*(float)($s->actual_cost_price ?? $s->purchase_rate),'sale_rate'=>(float)$s->sale_rate,'reorder_level'=>(float)$s->reorder_level,'has_opening_stock'=>(bool)$s->has_opening_stock])]);return view('vat-system.stock.index',compact('stocks','firm','inventoryValue'));}
     public function exportPdf(Request $request){$firm=VatFirm::find(session('vat_firm_id'));if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);$stocks=$this->stockExportQuery($request,$firm->id);return Pdf::loadView('vat-system.stock.pdf',compact('stocks','firm'))->setPaper('a4','landscape')->download('vat-stock-'.$firm->id.'.pdf');}
     public function exportExcel(Request $request){$firm=VatFirm::find(session('vat_firm_id'));if(!$firm)return redirect()->route('vat-system.firm.select',['next'=>'stock']);$stocks=$this->stockExportQuery($request,$firm->id);$html=view('vat-system.stock.excel',compact('stocks','firm'))->render();return response($html,200,['Content-Type'=>'application/vnd.ms-excel; charset=UTF-8','Content-Disposition'=>'attachment; filename="vat-stock-'.$firm->id.'.xls"']);}
-    public function adjust(Request $request,VatStock $stock){abort_unless((int)$stock->firm_id===(int)session('vat_firm_id'),404);$data=$request->validate(['type'=>'required|in:in,out','quantity'=>'required|numeric|gt:0','rate'=>'nullable|numeric|min:0','notes'=>'nullable|string|max:500']);if($data['type']==='out'&&$stock->quantity<$data['quantity'])return back()->withErrors(['quantity'=>'Insufficient stock. Available: '.$stock->quantity]);DB::transaction(function()use($stock,$data){$qty=(float)$data['quantity'];$before=(float)$stock->quantity;$after=$before+($data['type']==='in'?$qty:-$qty);$stock->update(['quantity'=>$after]);$stock->movements()->create(['movement_type'=>$data['type']==='out'?'adjustment_out':'adjustment_in','quantity'=>$qty,'rate'=>$data['rate']??0,'reference'=>'Manual adjustment','notes'=>$data['notes']??null,'user_email'=>session('user_email')?:auth()->user()?->email,'quantity_before'=>$before,'quantity_after'=>$after]);});return back()->with('success','Stock adjustment saved and recorded.');}
+    public function adjust(Request $request,VatStock $stock){abort_unless((int)$stock->firm_id===(int)session('vat_firm_id'),404);$data=$request->validate(['type'=>'required|in:in,out','quantity'=>'required|numeric|gt:0','rate'=>'nullable|numeric|min:0','notes'=>'nullable|string|max:500']);if($data['type']==='out'&&$stock->quantity<$data['quantity'])return back()->withErrors(['quantity'=>'Insufficient stock. Available: '.$stock->quantity]);DB::transaction(function()use($stock,$data){$qty=(float)$data['quantity'];$before=(float)$stock->quantity;$after=$before+($data['type']==='in'?$qty:-$qty);$updates=['quantity'=>$after];if($data['type']==='in'&&$after>0){$old=(float)($stock->actual_cost_price??$stock->purchase_rate??0);$rate=(float)($data['rate']??0);$updates['actual_cost_price']=round((($before*$old)+($qty*$rate))/$after,2);}$stock->update($updates);$stock->movements()->create(['movement_type'=>$data['type']==='out'?'adjustment_out':'adjustment_in','quantity'=>$qty,'rate'=>$data['rate']??0,'reference'=>'Manual adjustment','notes'=>$data['notes']??null,'user_email'=>session('user_email')?:auth()->user()?->email,'quantity_before'=>$before,'quantity_after'=>$after]);});return back()->with('success','Stock adjustment saved and recorded.');}
     public function audit(){
         abort_unless(auth()->user()?->isAdmin(), 403);
         $firmId=(int)session('vat_firm_id');
