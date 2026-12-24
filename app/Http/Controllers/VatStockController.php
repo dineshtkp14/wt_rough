@@ -204,15 +204,23 @@ class VatStockController extends Controller
         $data=$request->validate([
             'stock_ids'=>'required|array|min:1',
             'stock_ids.*'=>'integer|exists:vat_stocks,id',
-            'actual_cost_price'=>'required|numeric|min:0',
+            'actual_cost_price'=>'nullable|numeric|min:0',
+            'cost_prices'=>'nullable|array',
+            'cost_prices.*'=>'required|numeric|min:0',
         ]);
         $firmId=(int)session('vat_firm_id');
         abort_unless($firmId,404);
         $stocks=VatStock::where('firm_id',$firmId)->whereIn('id',$data['stock_ids'])->get();
         abort_if($stocks->count() !== count(array_unique($data['stock_ids'])),422,'Some selected stock items are not available in this firm.');
-        $cost=(float)$data['actual_cost_price'];
-        DB::transaction(function() use ($stocks,$cost){
+        $costPrices=$data['cost_prices'] ?? [];
+        if(!$costPrices && array_key_exists('actual_cost_price',$data) && $data['actual_cost_price'] !== null){
+            foreach($data['stock_ids'] as $stockId) $costPrices[$stockId]=(float)$data['actual_cost_price'];
+        }
+        $missing=array_diff(array_map('strval',$data['stock_ids']),array_map('strval',array_keys($costPrices)));
+        abort_if($missing,422,'Enter an actual cost price for every selected stock item.');
+        DB::transaction(function() use ($stocks,$costPrices){
             foreach($stocks as $stock){
+                $cost=(float)$costPrices[$stock->id];
                 $oldCost=(float)($stock->actual_cost_price ?? $stock->purchase_rate ?? 0);
                 $stock->update(['actual_cost_price'=>$cost]);
                 $stock->movements()->create([
