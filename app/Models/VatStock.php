@@ -11,4 +11,5 @@ class VatStock extends Model
     public function movements() { return $this->hasMany(VatStockMovement::class); }
     public function firm() { return $this->belongsTo(VatFirm::class, 'firm_id'); }
     public function category() { return $this->belongsTo(ItemCategory::class); }
+    public function categories() { return $this->belongsToMany(ItemCategory::class, 'vat_stock_category'); }
 }

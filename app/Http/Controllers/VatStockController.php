@@ -176,6 +176,26 @@ class VatStockController extends Controller
         }
         return redirect()->route('vat-system.stock.index')->with('success','Stock item updated successfully.');
     }
+    public function bulkAssignCategories(Request $request){
+        $firmId=(int)session('vat_firm_id');
+        abort_unless($firmId,404);
+        $data=$request->validate([
+            'stock_ids'=>'required|array|min:1',
+            'stock_ids.*'=>'integer|exists:vat_stocks,id',
+            'category_ids'=>'required|array|min:1',
+            'category_ids.*'=>'integer|exists:item_categories,id',
+        ]);
+        $stocks=VatStock::where('firm_id',$firmId)->whereIn('id',$data['stock_ids'])->get();
+        abort_if($stocks->count() !== count(array_unique($data['stock_ids'])),422,'Some selected stock items are not available in this firm.');
+        $categoryIds=array_values(array_unique(array_map('intval',$data['category_ids'])));
+        DB::transaction(function() use ($stocks,$categoryIds){
+            foreach($stocks as $stock){
+                $stock->categories()->sync($categoryIds);
+                $stock->update(['category_id'=>$categoryIds[0]]);
+            }
+        });
+        return back()->with('success',count($stocks).' stock item(s) assigned to '.count($categoryIds).' categor'.(count($categoryIds)===1?'y':'ies').'.');
+    }
     public function destroy(VatStock $stock){
         abort_unless(auth()->user()?->isAdmin(), 403);
         abort_unless((int)$stock->firm_id === (int)session('vat_firm_id'), 404);
@@ -242,5 +262,5 @@ class VatStockController extends Controller
             $stock->last_movement_type=$last?->movement_type;
         });
     }
-    private function stockQuery(Request $request,int $firmId){$sort=$request->query('sort','newest')==='oldest'?'asc':'desc';$search=trim((string)$request->query('search'));return VatStock::where('firm_id',$firmId)->withExists(['movements as has_opening_stock'=>fn($q)=>$q->where('movement_type','opening_stock')])->when($search!=='',function($q)use($search){if($search==='-')$q->where('quantity','<',0);else $q->where('item_name','like','%'.$search.'%');})->when($request->filled('category'),fn($q)=>$q->where('category_id',(int)$request->query('category')))->when($request->query('status')==='out',fn($q)=>$q->where('quantity','<=',0))->when($request->query('status')==='low',fn($q)=>$q->where(fn($low)=>$low->where('quantity','<',0)->orWhere(fn($normal)=>$normal->where('reorder_level','>',0)->whereColumn('quantity','<=','reorder_level'))))->when($request->query('status')==='opening',fn($q)=>$q->whereHas('movements',fn($movement)=>$movement->where('movement_type','opening_stock')))->orderBy('created_at',$sort)->orderBy('id',$sort);}
+    private function stockQuery(Request $request,int $firmId){$sort=$request->query('sort','newest')==='oldest'?'asc':'desc';$search=trim((string)$request->query('search'));$categoryIds=array_values(array_filter(array_map('intval',(array)$request->query('category',[]))));return VatStock::where('firm_id',$firmId)->withExists(['movements as has_opening_stock'=>fn($q)=>$q->where('movement_type','opening_stock')])->when($search!=='',function($q)use($search){if($search==='-')$q->where('quantity','<',0);else $q->where('item_name','like','%'.$search.'%');})->when($categoryIds,fn($q)=>$q->whereHas('categories',fn($categories)=>$categories->whereIn('item_categories.id',$categoryIds)))->when($request->query('status')==='out',fn($q)=>$q->where('quantity','<=',0))->when($request->query('status')==='low',fn($q)=>$q->where(fn($low)=>$low->where('quantity','<',0)->orWhere(fn($normal)=>$normal->where('reorder_level','>',0)->whereColumn('quantity','<=','reorder_level'))))->when($request->query('status')==='opening',fn($q)=>$q->whereHas('movements',fn($movement)=>$movement->where('movement_type','opening_stock')))->orderBy('created_at',$sort)->orderBy('id',$sort);}
 }

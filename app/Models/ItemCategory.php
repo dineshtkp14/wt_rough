@@ -15,6 +15,6 @@ class ItemCategory extends Model
 
     public function vatStocks()
     {
-        return $this->hasMany(VatStock::class, 'category_id');
+        return $this->belongsToMany(VatStock::class, 'vat_stock_category');
     }
 }
