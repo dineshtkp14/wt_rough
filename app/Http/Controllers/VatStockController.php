@@ -199,6 +199,33 @@ class VatStockController extends Controller
         });
         return back()->with('success',count($stocks).' stock item(s) assigned to '.count($categoryIds).' categor'.(count($categoryIds)===1?'y':'ies').'.');
     }
+    public function bulkUpdateCostPrices(Request $request){
+        abort_unless(VatStockPermission::canCurrentUserEditDelete(),403);
+        $data=$request->validate([
+            'stock_ids'=>'required|array|min:1',
+            'stock_ids.*'=>'integer|exists:vat_stocks,id',
+            'actual_cost_price'=>'required|numeric|min:0',
+        ]);
+        $firmId=(int)session('vat_firm_id');
+        abort_unless($firmId,404);
+        $stocks=VatStock::where('firm_id',$firmId)->whereIn('id',$data['stock_ids'])->get();
+        abort_if($stocks->count() !== count(array_unique($data['stock_ids'])),422,'Some selected stock items are not available in this firm.');
+        $cost=(float)$data['actual_cost_price'];
+        DB::transaction(function() use ($stocks,$cost){
+            foreach($stocks as $stock){
+                $oldCost=(float)($stock->actual_cost_price ?? $stock->purchase_rate ?? 0);
+                $stock->update(['actual_cost_price'=>$cost]);
+                $stock->movements()->create([
+                    'movement_type'=>'stock_details','quantity'=>0,'rate'=>$cost,
+                    'reference'=>'Bulk cost price update',
+                    'notes'=>'Actual cost price changed from '.number_format($oldCost,2,'.','').' to '.number_format($cost,2,'.',''),
+                    'user_email'=>session('user_email')?:auth()->user()?->email,
+                    'quantity_before'=>(float)$stock->quantity,'quantity_after'=>(float)$stock->quantity,
+                ]);
+            }
+        });
+        return back()->with('success',count($stocks).' stock item(s) cost price updated successfully.');
+    }
     public function destroy(VatStock $stock){
         abort_unless(VatStockPermission::canCurrentUserEditDelete(), 403);
         abort_unless((int)$stock->firm_id === (int)session('vat_firm_id'), 404);
