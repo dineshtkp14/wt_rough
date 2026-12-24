@@ -295,7 +295,7 @@
                 <div class="user-details">
                     <div class="user-email">{{ session('user_email') }}</div>
                     <div class="user-role">
-                        {{ Auth::check() && Auth::user()->email == 'dineshtkp14@gmail.com' ? 'Administrator' : 'User' }}
+                        {{ Auth::check() && Auth::user()->isAdmin() ? 'Administrator' : 'User' }}
                     </div>
                 </div>
             </div>
@@ -307,7 +307,7 @@
 
         @auth
             <!-- Admin Navigation -->
-            @if (Auth::check() && Auth::user()->email == 'dineshtkp14@gmail.com')
+            @if (Auth::check() && Auth::user()->isAdmin())
                 <ul class="nav-menu">
                     <!-- Dashboard -->
                     <li class="nav-item dashboard">
