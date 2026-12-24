@@ -3,6 +3,7 @@
         min-width: 280px;
         vertical-align: top;
         background: #fffdf5;
+        
     }
 
     .customer-note-cell textarea {

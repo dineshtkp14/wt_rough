@@ -9,6 +9,7 @@
             <i class="fa-solid fa-magnifying-glass"></i>
             <input type="text" wire:model.debounce.350ms="searchTerm" placeholder="Search name, address, contact no">
         </div>
+        {{-- sss --}}
         <div class="toolbar-filter">
             <select wire:model="sortBy">
                 <option value="high_to_low">High to Low</option>
