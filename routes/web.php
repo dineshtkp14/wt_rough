@@ -518,12 +518,12 @@ Route::post('/admin/vat-stock-edit-delete', [VatStockPermissionController::class
     ->middleware('auth')
     ->name('admin.vat-stock-edit-delete');
 Route::get('/api/invoice-data',[ModernDashboardController::class,'getInvoiceData'])
-    ->middleware('auth')
+    ->middleware(['auth', 'admin'])
     ->name('api.invoice.data');
-Route::get('/api/payment-data',[ModernDashboardController::class,'getPaymentData'])->name('api.payment.data');
-Route::get('/api/credit-note-data',[ModernDashboardController::class,'getCreditNoteData'])->name('api.creditnote.data');
-Route::get('/api/customer-missing-invoices',[CustomerLedgerHistroy::class,'checkMissingCustomerInvoices'])->name('api.customer.missing-invoices');
-Route::get('/api/deleted-invoice-data',[ModernDashboardController::class,'getDeletedInvoiceData'])->name('api.deletedinvoice.data');
+Route::get('/api/payment-data',[ModernDashboardController::class,'getPaymentData'])->middleware(['auth', 'admin'])->name('api.payment.data');
+Route::get('/api/credit-note-data',[ModernDashboardController::class,'getCreditNoteData'])->middleware(['auth', 'admin'])->name('api.creditnote.data');
+Route::get('/api/customer-missing-invoices',[CustomerLedgerHistroy::class,'checkMissingCustomerInvoices'])->middleware(['auth', 'admin'])->name('api.customer.missing-invoices');
+Route::get('/api/deleted-invoice-data',[ModernDashboardController::class,'getDeletedInvoiceData'])->middleware(['auth', 'admin'])->name('api.deletedinvoice.data');
 Route::get('/invoice/print-all-today',[ModernDashboardController::class,'printAllTodayInvoices'])->name('invoice.print.all.today');
 Route::get('/payment/print-all-today',[ModernDashboardController::class,'printAllTodayPayments'])->name('payment.print.all.today');
 Route::get('/checktoday',[ModernDashboardController::class,'checkToday'])->name('checktoday.index');
@@ -665,7 +665,7 @@ Route::post('/sales-details-per-day/unlock', function (Request $request) {
  Route::post('postsignup', [CustomAuthController::class, 'signupsave'])->name('postsignup'); 
  Route::get('signout', [CustomAuthController::class, 'signOut'])->name('signout');
 
- Route::get('/modern-dashboard', [ModernDashboardController::class, 'index'])->name('modern.dashboard');
+ Route::get('/modern-dashboard', [ModernDashboardController::class, 'index'])->middleware(['auth', 'admin'])->name('modern.dashboard');
 
  Route::get('temporaryinvoice/{temporaryinvoice}/print', [TemporaryInvoiceController::class, 'printInvoice'])
     ->name('temporaryinvoice.print');

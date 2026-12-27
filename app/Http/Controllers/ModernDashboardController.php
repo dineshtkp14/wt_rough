@@ -22,6 +22,9 @@ use App\Models\BackupSalesItem;
 use App\Models\Trackinvoice;
 use App\Models\pricelist;
 use App\Support\NepaliDate;
+use App\Models\VatFirm;
+use App\Models\VatStock;
+use App\Support\VatInventoryValue;
 use App\Models\User;
 
 class ModernDashboardController extends Controller
@@ -69,6 +72,8 @@ class ModernDashboardController extends Controller
             ? User::where('last_activity_at', '>=', now()->subMinutes(5))->orderBy('email')->get(['name', 'email', 'last_activity_at', 'last_login_at', 'last_logout_at'])
             : collect();
         $stats['online_users'] = $onlineUsers->count();
+
+        $inventoryValueSummary = $this->actualCostInventoryValueSummary();
 
         $todaySales = (float) invoice::whereBetween('inv_date', [$todayStart, $tomorrowStart])->sum('total');
         $todayCashSales = (float) invoice::whereBetween('inv_date', [$todayStart, $tomorrowStart])->where('inv_type', 'cash')->sum('total');
@@ -327,8 +332,37 @@ class ModernDashboardController extends Controller
             'recentDeletedInvoices',
             'lowStockAlerts',
             'topSellingItems'
-            ,'todayPulse', 'onlineUsers', 'chequesDueToday'
+            ,'todayPulse', 'onlineUsers', 'chequesDueToday', 'inventoryValueSummary'
         ));
+    }
+
+    private function actualCostInventoryValueSummary(): array
+    {
+        $firmNames = [
+            'durga_dinesh' => 'DURGA AND DINESH TRADERS',
+            'malika_nawadurga' => 'MALIKA AND NAWADURGA TRADERS',
+        ];
+
+        $values = [];
+        foreach ($firmNames as $key => $firmName) {
+            $firm = VatFirm::query()
+                ->whereRaw('LOWER(TRIM(name)) = ?', [strtolower($firmName)])
+                ->first();
+
+            $values[$key] = $firm
+                ? VatInventoryValue::totals(
+                    VatStock::query()
+                        ->where('firm_id', $firm->id)
+                        ->get(['quantity', 'actual_cost_price', 'purchase_rate'])
+                )['actual']
+                : 0.0;
+        }
+
+        return [
+            'durga_dinesh' => (float) $values['durga_dinesh'],
+            'malika_nawadurga' => (float) $values['malika_nawadurga'],
+            'total' => (float) ($values['durga_dinesh'] + $values['malika_nawadurga']),
+        ];
     }
 
     public function getInvoiceData(Request $req)

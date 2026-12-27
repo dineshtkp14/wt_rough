@@ -709,19 +709,6 @@
                         </a>
                     </li>
 
-                    @if($navEnabled('modern_dashboard'))
-                    <li class="nav-item dashboard">
-                        <a href="{{ route('modern.dashboard') }}" class="nav-link-single">
-                            <button class="nav-toggle" data-bs-toggle="collapse" data-bs-target="#user-modern-dash"
-                                aria-expanded="false">
-                                <i class="fa-solid fa-chart-line"></i>
-                                <span>Modern Dashboard</span>
-                                <i class="fa-solid fa-chevron-down"></i>
-                            </button>
-                        </a>
-                    </li>
-                    @endif
-
                     @if($navEnabled('smart_tools'))
                     <li class="nav-item dashboard">
                         <a href="{{ url('/smart-tools') }}" class="nav-link-single">

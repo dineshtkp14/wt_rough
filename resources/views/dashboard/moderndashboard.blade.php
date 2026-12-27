@@ -101,6 +101,40 @@
             margin-bottom: 1.5rem;
         }
 
+        .inventory-value-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .inventory-value-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .inventory-value-card.total {
+            border-left-color: #0f766e;
+            background: linear-gradient(135deg, #f0fdfa, #ffffff);
+        }
+
+        .inventory-value-label {
+            color: var(--gray);
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+
+        .inventory-value-amount {
+            color: var(--dark);
+            font-size: 1.45rem;
+            font-weight: 800;
+        }
+
         .stat-card {
             background: var(--card-bg);
             border: 1px solid var(--border);
@@ -666,7 +700,8 @@
 
             .charts-row,
             .tables-row,
-            .alerts-row {
+            .alerts-row,
+            .inventory-value-summary {
                 grid-template-columns: 1fr;
             }
 
@@ -675,6 +710,10 @@
 
         @media (max-width: 640px) {
             .stat-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .inventory-value-summary {
                 grid-template-columns: 1fr;
             }
 
@@ -1688,6 +1727,21 @@
             </div>
         @endforeach
     </div>
+
+    <section class="inventory-value-summary" aria-label="Inventory Value Summary">
+        <div class="inventory-value-card">
+            <div class="inventory-value-label">Durga &amp; Dinesh Traders: Actual Cost Inventory Value</div>
+            <div class="inventory-value-amount">Rs {{ number_format($inventoryValueSummary['durga_dinesh'], 2) }}</div>
+        </div>
+        <div class="inventory-value-card">
+            <div class="inventory-value-label">Malika &amp; Nawadurga Traders: Actual Cost Inventory Value</div>
+            <div class="inventory-value-amount">Rs {{ number_format($inventoryValueSummary['malika_nawadurga'], 2) }}</div>
+        </div>
+        <div class="inventory-value-card total">
+            <div class="inventory-value-label">Total Inventory Value</div>
+            <div class="inventory-value-amount">Rs {{ number_format($inventoryValueSummary['total'], 2) }}</div>
+        </div>
+    </section>
 
     <div id="onlineUsersPanel" class="online-users-panel" hidden>
         <div class="online-users-panel-head"><div><strong>Online Users</strong><small>Active within the last 5 minutes</small></div><button type="button" id="closeOnlineUsers">&times;</button></div>
