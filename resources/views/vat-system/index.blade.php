@@ -1,6 +1,12 @@
 @extends('layouts.master')
 
 @section('content')
+@php
+    $vatInventoryRows = \App\Models\VatStock::where('firm_id', $firm->id)->get(['quantity', 'actual_cost_price', 'purchase_rate']);
+    $inventoryValue = $vatInventoryRows->sum(fn ($stock) => $stock->actual_cost_price !== null ? max(0, (float) $stock->quantity) * (float) $stock->actual_cost_price : 0);
+    $combinedInventoryValue = $vatInventoryRows->sum(fn ($stock) => max(0, (float) $stock->quantity) * (float) ($stock->actual_cost_price !== null ? $stock->actual_cost_price : $stock->purchase_rate));
+    $rateBasedInventoryValue = $vatInventoryRows->sum(fn ($stock) => max(0, (float) $stock->quantity) * (float) $stock->purchase_rate);
+@endphp
 <style>
     .vat-home{background:#f1f5fb;min-height:calc(100vh - 70px)}
     .vat-hero{background:linear-gradient(135deg,#102f63 0%,#2563eb 100%);color:#fff;border-radius:22px;padding:38px 42px;box-shadow:0 15px 35px #102f6330}
@@ -8,6 +14,7 @@
     .vat-section-title{color:#172554;font-weight:900;font-size:22px}.vat-card{height:100%;background:#fff;border:1px solid #e3eaf5;border-radius:18px;padding:24px;box-shadow:0 8px 24px #18365d12;transition:.2s}.vat-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #18365d20}.vat-card-icon{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;font-size:24px;margin-bottom:18px}.vat-card h3{font-size:20px;font-weight:900;color:#172554}.vat-card p{font-size:13px;color:#64748b;min-height:40px}.vat-card .btn{font-weight:800}.vat-quick{background:#fff;border-radius:18px;padding:22px;box-shadow:0 8px 24px #18365d12}.vat-quick a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#173b72;font-weight:800;padding:12px 14px;border-radius:10px}.vat-quick a:hover{background:#eff6ff}.bg-sales{background:#dbeafe;color:#2563eb}.bg-purchase{background:#dcfce7;color:#15803d}.bg-customer{background:#ede9fe;color:#7c3aed}.bg-stock{background:#fef3c7;color:#b45309}
 </style>
 <style>.selected-firm-badge{display:inline-block;margin-top:14px;padding:8px 14px;border:1px solid #bfdbfe;border-radius:999px;background:#ffffff1c;color:#fff;font-size:13px;font-weight:800}</style>
+<style>.vat-home .vat-quick.mb-4>div>div>small:first-child{font-size:0}.vat-home .vat-quick.mb-4>div>div>small:first-child::after{content:'ACTUAL COST INVENTORY VALUE';font-size:13px}</style>
 <div class="main-content vat-home"><div class="container-fluid p-3 p-md-4">
     <div class="vat-hero d-flex flex-wrap justify-content-between align-items-center mb-5"><div><div class="text-uppercase small fw-bold mb-2" style="letter-spacing:1.5px;color:#bfdbfe">Active VAT Firm</div><h1><i class="fa fa-building me-2"></i>{{ $firm->name }}</h1><p>Manage sales invoices, purchase bills, and VAT stock for this firm.</p></div><div class="vat-hero-icon"><i class="fa fa-receipt"></i></div></div>
     <div class="d-flex justify-content-end mb-3"><a href="{{ route('vat-system.firm.switch', ['next' => 'workspace']) }}" class="btn btn-outline-primary"><i class="fa fa-repeat me-1"></i>Change Firm</a></div>
