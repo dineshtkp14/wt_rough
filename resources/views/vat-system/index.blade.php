@@ -3,10 +3,10 @@
 @section('content')
 @php
     $vatInventoryRows = \App\Models\VatStock::where('firm_id', $firm->id)->get(['quantity', 'actual_cost_price', 'purchase_rate']);
-    $hasActualCost = fn ($stock) => $stock->actual_cost_price !== null && (float) $stock->actual_cost_price > 0;
-    $inventoryValue = $vatInventoryRows->sum(fn ($stock) => $hasActualCost($stock) ? max(0, (float) $stock->quantity) * (float) $stock->actual_cost_price : 0);
-    $combinedInventoryValue = $vatInventoryRows->sum(fn ($stock) => max(0, (float) $stock->quantity) * (float) ($hasActualCost($stock) ? $stock->actual_cost_price : $stock->purchase_rate));
-    $rateBasedInventoryValue = $vatInventoryRows->sum(fn ($stock) => max(0, (float) $stock->quantity) * (float) $stock->purchase_rate);
+    $vatInventoryTotals = \App\Support\VatInventoryValue::totals($vatInventoryRows);
+    $inventoryValue = $vatInventoryTotals['actual'];
+    $combinedInventoryValue = $vatInventoryTotals['combined'];
+    $rateBasedInventoryValue = $vatInventoryTotals['rate_based'];
 @endphp
 <style>
     .vat-home{background:#f1f5fb;min-height:calc(100vh - 70px)}
