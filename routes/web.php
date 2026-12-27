@@ -154,8 +154,11 @@ Route::get('/vat-system', function () {
     abort_unless(auth()->check(), 403);
     if (!session('vat_firm_id') || !session('vat_workspace_ready')) return redirect()->route('vat-system.firm.select', ['next' => 'workspace']);
     $firm = \App\Models\VatFirm::find(session('vat_firm_id'));
-    $inventoryValue = \App\Models\VatStock::where('firm_id', $firm->id)->get(['quantity', 'actual_cost_price', 'purchase_rate'])->sum(fn ($stock) => max(0, (float) $stock->quantity) * (float) ($stock->actual_cost_price ?? $stock->purchase_rate));
-    return view('vat-system.index', compact('firm', 'inventoryValue'));
+    $vatStocks = \App\Models\VatStock::where('firm_id', $firm->id)->get(['quantity', 'actual_cost_price', 'purchase_rate']);
+    $inventoryValue = $vatStocks->sum(fn ($stock) => max(0, (float) $stock->quantity) * (float) ($stock->actual_cost_price ?? $stock->purchase_rate));
+    $combinedInventoryValue = $vatStocks->sum(fn ($stock) => max(0, (float) $stock->quantity) * (float) ($stock->actual_cost_price !== null ? $stock->actual_cost_price : $stock->purchase_rate));
+    $costPriceInventoryValue = $vatStocks->sum(fn ($stock) => max(0, (float) $stock->quantity) * (float) $stock->purchase_rate);
+    return view('vat-system.index', compact('firm', 'inventoryValue', 'combinedInventoryValue', 'costPriceInventoryValue'));
 })->name('vat-system.index');
 Route::get('/vat-system/create', [VatSystemBillController::class, 'create'])->name('vat-system.create');
 Route::get('/vat-system/select-firm', [VatSystemBillController::class, 'selectFirm'])->name('vat-system.firm.select');
