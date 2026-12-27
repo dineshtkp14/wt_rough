@@ -354,14 +354,13 @@ class ModernDashboardController extends Controller
                     VatStock::query()
                         ->where('firm_id', $firm->id)
                         ->get(['quantity', 'actual_cost_price', 'purchase_rate'])
-                )['actual']
-                : 0.0;
+                )
+                : ['actual' => 0.0, 'combined' => 0.0, 'rate_based' => 0.0];
         }
 
         return [
-            'durga_dinesh' => (float) $values['durga_dinesh'],
-            'malika_nawadurga' => (float) $values['malika_nawadurga'],
-            'total' => (float) ($values['durga_dinesh'] + $values['malika_nawadurga']),
+            'durga_dinesh' => $values['durga_dinesh'],
+            'malika_nawadurga' => $values['malika_nawadurga'],
         ];
     }
 

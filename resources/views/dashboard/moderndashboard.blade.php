@@ -101,38 +101,67 @@
             margin-bottom: 1.5rem;
         }
 
-        .inventory-value-summary {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(220px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .inventory-value-card {
+        .stock-valuation {
             background: var(--card-bg);
             border: 1px solid var(--border);
-            border-left: 4px solid var(--primary);
             border-radius: 0.75rem;
-            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
 
-        .inventory-value-card.total {
-            border-left-color: #0f766e;
-            background: linear-gradient(135deg, #f0fdfa, #ffffff);
-        }
-
-        .inventory-value-label {
-            color: var(--gray);
-            font-size: 0.82rem;
-            font-weight: 700;
-            margin-bottom: 0.35rem;
-        }
-
-        .inventory-value-amount {
+        .stock-valuation-title {
             color: var(--dark);
-            font-size: 1.45rem;
+            font-size: 1rem;
             font-weight: 800;
+            margin: 0 0 0.75rem;
+        }
+
+        .stock-valuation-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(280px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .stock-valuation-firm {
+            border: 1px solid var(--border);
+            border-radius: 0.6rem;
+            padding: 0.75rem;
+        }
+
+        .stock-valuation-firm h4 {
+            color: var(--dark);
+            font-size: 0.88rem;
+            font-weight: 800;
+            margin: 0 0 0.55rem;
+        }
+
+        .stock-valuation-values {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem;
+        }
+
+        .stock-valuation-value {
+            background: #f8fafc;
+            border-radius: 0.45rem;
+            padding: 0.55rem;
+        }
+
+        .stock-valuation-value small {
+            color: var(--gray);
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            line-height: 1.25;
+            min-height: 2.1em;
+        }
+
+        .stock-valuation-value strong {
+            color: var(--dark);
+            display: block;
+            font-size: 0.95rem;
+            margin-top: 0.2rem;
         }
 
         .stat-card {
@@ -700,8 +729,11 @@
 
             .charts-row,
             .tables-row,
-            .alerts-row,
-            .inventory-value-summary {
+            .alerts-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stock-valuation-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -713,7 +745,7 @@
                 grid-template-columns: 1fr;
             }
 
-            .inventory-value-summary {
+            .stock-valuation-values {
                 grid-template-columns: 1fr;
             }
 
@@ -1728,18 +1760,31 @@
         @endforeach
     </div>
 
-    <section class="inventory-value-summary" aria-label="Inventory Value Summary">
-        <div class="inventory-value-card">
-            <div class="inventory-value-label">Durga &amp; Dinesh Traders: Actual Cost Inventory Value</div>
-            <div class="inventory-value-amount">Rs {{ number_format($inventoryValueSummary['durga_dinesh'], 2) }}</div>
-        </div>
-        <div class="inventory-value-card">
-            <div class="inventory-value-label">Malika &amp; Nawadurga Traders: Actual Cost Inventory Value</div>
-            <div class="inventory-value-amount">Rs {{ number_format($inventoryValueSummary['malika_nawadurga'], 2) }}</div>
-        </div>
-        <div class="inventory-value-card total">
-            <div class="inventory-value-label">Total Inventory Value</div>
-            <div class="inventory-value-amount">Rs {{ number_format($inventoryValueSummary['total'], 2) }}</div>
+    <section class="stock-valuation" aria-labelledby="stockValuationTitle">
+        <h3 id="stockValuationTitle" class="stock-valuation-title">Stock Valuation</h3>
+        <div class="stock-valuation-grid">
+            @foreach ([
+                'durga_dinesh' => 'Durga & Dinesh Traders',
+                'malika_nawadurga' => 'Malika & Nawadurga Traders',
+            ] as $firmKey => $firmLabel)
+                <div class="stock-valuation-firm">
+                    <h4>{{ $firmLabel }}</h4>
+                    <div class="stock-valuation-values">
+                        <div class="stock-valuation-value">
+                            <small>Actual Cost Inventory Value</small>
+                            <strong>Rs {{ number_format($inventoryValueSummary[$firmKey]['actual'], 2) }}</strong>
+                        </div>
+                        <div class="stock-valuation-value">
+                            <small>Combined Inventory Value</small>
+                            <strong>Rs {{ number_format($inventoryValueSummary[$firmKey]['combined'], 2) }}</strong>
+                        </div>
+                        <div class="stock-valuation-value">
+                            <small>Rate-Based Inventory Value</small>
+                            <strong>Rs {{ number_format($inventoryValueSummary[$firmKey]['rate_based'], 2) }}</strong>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
         </div>
     </section>
 
