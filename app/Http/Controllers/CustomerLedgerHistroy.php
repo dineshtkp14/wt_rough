@@ -1055,7 +1055,7 @@ class CustomerLedgerHistroy extends Controller
             
                 $allInvoices = $invoiceid ? invoice::where('id', $invoiceid)->get() : collect();
             
-                $allcusbyid = $invoiceid ? salesitem::where('invoiceid', $invoiceid)->get() : collect();
+                $allcusbyid = $invoiceid ? salesitem::where('invoiceid', $invoiceid)->orderBy('id')->get() : collect();
                 $customerinfodetails = null;
 
                 $cusleddetaiforinvoicetype = $invoiceid
@@ -1217,7 +1217,7 @@ class CustomerLedgerHistroy extends Controller
                 abort(404, 'Invoice not found.');
             }
             $allInvoices = invoice::where('id', $invoiceid)->get();
-            $allcusbyid = salesitem::where('invoiceid', $invoiceid)->get();
+            $allcusbyid = salesitem::where('invoiceid', $invoiceid)->orderBy('id')->get();
     
             $cusleddetaiforinvoicetype = customerledgerdetails::where('invoiceid', $invoiceid)->get();
             $forinvoicetype = $cusleddetaiforinvoicetype->first();
@@ -1287,7 +1287,7 @@ class CustomerLedgerHistroy extends Controller
 
             $invoiceData = [];
             foreach ($allInvoices as $inv) {
-                $items = salesitem::where('invoiceid', $inv->id)->get();
+                $items = salesitem::where('invoiceid', $inv->id)->orderBy('id')->get();
                 foreach ($items as $item) {
                     $itemInfo = item::where('id', $item->itemid)->select('itemsname', 'mrp', 'unit')->first();
                     if ($itemInfo) {
@@ -1631,7 +1631,7 @@ class CustomerLedgerHistroy extends Controller
 
         $invoiceData = [];
         foreach ($missingInvoices as $inv) {
-            $items = salesitem::where('invoiceid', $inv->id)->get();
+            $items = salesitem::where('invoiceid', $inv->id)->orderBy('id')->get();
 
             foreach ($items as $saleItem) {
                 $itemInfo = item::where('id', $saleItem->itemid)
@@ -2063,7 +2063,7 @@ public function oldpricecheck(Request $req)
             // are stored separately, so load the legacy invoice by itself here.
             $allInvoices = invoice::where('id', $invoiceid)->get();
         
-            $allcusbyid = salesitem::where('invoiceid', $invoiceid)->get();
+            $allcusbyid = salesitem::where('invoiceid', $invoiceid)->orderBy('id')->get();
             $customerinfodetails = null;
             $paymentCustomer = null;
             $totalDueAmount = 0;

@@ -17,7 +17,7 @@ class InvoicePdfService
     public function make(invoice $invoice): array
     {
         $invoice->loadMissing('customer');
-        $items = salesitem::where('invoiceid', $invoice->id)->get();
+        $items = salesitem::where('invoiceid', $invoice->id)->orderBy('id')->get();
 
         foreach ($items as $data) {
             $item = item::where('id', $data->itemid)->select('id', 'itemsname', 'mrp', 'unit')->first();

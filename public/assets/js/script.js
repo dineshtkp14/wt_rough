@@ -1480,7 +1480,12 @@ function toggleQuickSelection(data, resultElement) {
 }
 
 function addQuickSelectedItemsToInvoice() {
-    const items = Object.values(quickSelectedItems);
+    // Object keys that look like integer IDs are enumerated in numeric order
+    // by JavaScript. Use the explicit click-order list instead so the invoice
+    // follows the order in which the user selected the items.
+    const items = quickSelectionOrder
+        .map(key => quickSelectedItems[key])
+        .filter(Boolean);
     if (!items.length) { window.alert("Select at least one item first."); return; }
     const originalMode = quickPriceListMode;
     quickPriceListMode = false;

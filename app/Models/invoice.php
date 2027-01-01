@@ -100,7 +100,7 @@ class invoice extends Model
 
     public function salesitems()
     {
-        return $this->hasMany(salesitem::class, 'invoiceid');
+        return $this->hasMany(salesitem::class, 'invoiceid')->orderBy('id');
     }
 
     public function smsLogs()
